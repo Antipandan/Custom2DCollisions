@@ -1,4 +1,6 @@
 ﻿using UnityEngine;
+using System;
+using Random = System.Random;
 
 namespace CustomUtility
 {
@@ -16,6 +18,20 @@ namespace CustomUtility
             currentVector.x = Mathf.Clamp(currentVector.x, min.x, max.x);
             currentVector.y = Mathf.Clamp(currentVector.y, min.y, max.y);
             return currentVector;
+        }
+
+        /// <summary>
+        /// Constructs a randomized vector based on a min and max Vector provided by the user
+        /// </summary>
+        /// <param name="currentVector">Used to make method act as an extension. This parameter is useless here</param>
+        /// <param name="minVal">Minimum value the vector will have</param>
+        /// <param name="maxVal">Maximum value the vector will have</param>
+        /// <param name="rand">Randomize class used for getting random values. Can be left null but providing a value is recommended</param>
+        /// <returns>Randomized Vector</returns>
+        public static Vector2 RandomizeVector(this Vector2 currentVector, Vector2 minVal, Vector2 maxVal, Random rand = null)
+        {
+            Random localRand = rand ?? new Random();
+            return new Vector2(localRand.RangeFloat(minVal.x, maxVal.x), localRand.RangeFloat(minVal.y, maxVal.y));
         }
     }
 }

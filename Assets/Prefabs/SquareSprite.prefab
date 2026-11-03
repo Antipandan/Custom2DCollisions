@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5206116708273679692}
   - component: {fileID: 1205876126595075128}
+  - component: {fileID: 7959498895368442994}
   m_Layer: 0
   m_Name: SquareSprite
   m_TagString: Untagged
@@ -91,3 +92,17 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &7959498895368442994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2609111263703828980}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ecd7f0b3b360458987ee875a86c93728, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteMover
+  spriteRenderer: {fileID: 1205876126595075128}
+  movementDirection: {x: 0, y: 0}

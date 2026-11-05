@@ -3,16 +3,15 @@ using UnityEngine;
 
 public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 {
-    private static Singleton<T> instance = null;
+    protected static T instance = null;
 
-    public static Singleton<T> Instance
+    public static T Instance
     {
         get
         {
             if (instance == null) instance = CreateInstance();
             return instance;
         }
-        
     }
 
     protected virtual void Awake()
@@ -20,15 +19,16 @@ public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
         CheckSingleton();
     }
     
-    private void CheckSingleton()
+    private void CheckSingleton(bool destroySingleton = false)
     {
-        if (instance == null) instance = FindAnyObjectByType<Singleton<T>>();
+        if (instance == null) instance = FindAnyObjectByType<T>();
         if (instance == null) instance = CreateInstance();
+        else Destroy(destroySingleton ? gameObject : instance);
     }
 
-    private static Singleton<T> CreateInstance()
+    private static T CreateInstance()
     {
-        Singleton<T> singleton = new GameObject().AddComponent<Singleton<T>>();
+        T singleton = new GameObject().AddComponent<T>();
         singleton.name = singleton.ToString();
         return singleton;
     }

@@ -463,6 +463,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CircleSprite
       objectReference: {fileID: 0}
+    - target: {fileID: 8079027745958047326, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -485,7 +489,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 1.03
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.y
@@ -525,7 +529,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: movementDirection.x
-      value: -1
+      value: 3.21
+      objectReference: {fileID: 0}
+    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: movementDirection.y
+      value: 1.58
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

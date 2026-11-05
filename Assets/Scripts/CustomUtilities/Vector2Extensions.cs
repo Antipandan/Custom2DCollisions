@@ -28,10 +28,22 @@ namespace CustomUtility
         /// <param name="maxVal">Maximum value the vector will have</param>
         /// <param name="rand">Randomize class used for getting random values. Can be left null but providing a value is recommended</param>
         /// <returns>Randomized Vector</returns>
-        public static Vector2 RandomizeVector(this Vector2 currentVector, Vector2 minVal, Vector2 maxVal, Random rand = null)
+        public static Vector2 RandomizeVector(this Vector2 currentVector, Vector2 minVal, Vector2 maxVal,
+            Random rand = null)
         {
             Random localRand = rand ?? new Random();
             return new Vector2(localRand.RangeFloat(minVal.x, maxVal.x), localRand.RangeFloat(minVal.y, maxVal.y));
+        }
+
+        public static Vector2 RotateAroundPoint(this Vector2 currentVector, Vector2 point, float angle = 0f)
+        {
+            // row major matrix
+            Matrix2x2 rotationMatrix = new Matrix2x2(
+                Mathf.Cos(angle), Mathf.Sin(angle),
+                -Mathf.Sin(angle), Mathf.Cos(angle));
+            Vector2 diff = currentVector - point;
+            Vector2 rotatedDiff = diff * rotationMatrix;
+            return rotatedDiff + point;
         }
     }
 }

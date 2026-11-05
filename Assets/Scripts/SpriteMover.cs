@@ -26,6 +26,7 @@ public sealed class SpriteMover : MonoBehaviour
     private void Awake()
     {
         CheckReferences();
+        Debug.Log($"sprite: {SpriteBounds}");
         movementDirection = movementDirection.normalized;
     }
     

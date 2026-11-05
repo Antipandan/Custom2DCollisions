@@ -8,6 +8,7 @@ namespace DefaultNamespace
 {
     public abstract class CustomBoundsCollider2D : MonoBehaviour
     {
+        [SerializeField] protected SpriteMover spriteMover;
         protected static readonly List<CustomBoundsCollider2D> instantiatedColliders = new List<CustomBoundsCollider2D>();
         protected static BoundsCollider boundsCollider;
         protected Bounds aabb;
@@ -43,7 +44,13 @@ namespace DefaultNamespace
 
         protected virtual void CheckReferences()
         {
-            ReferenceValidator.CheckComponentForNull(ref boundsCollider, gameObject, nameof(boundsCollider));
+            if (boundsCollider == null) boundsCollider = FindAnyObjectByType<BoundsCollider>();
+            if (boundsCollider == null) Logging.LogRegularStringMessage($"{nameof(boundsCollider)} not found", ErrorSeverity.Warning);
+            ReferenceValidator.CheckComponentForNull(ref spriteMover, gameObject, nameof(spriteMover));
+            if (spriteMover != null)
+            {
+                aabb = spriteMover.SpriteBounds;
+            }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -52,10 +59,26 @@ namespace DefaultNamespace
             instantiatedColliders.Add(newCollider);
         }
 
-        protected abstract void CheckCollisionBounds();
+        protected virtual void CheckCollisionBounds()
+        {
+            return;
+        }
 
         protected abstract void CheckCollisionObjects();
 
+        protected abstract void GetMaxAABB();
+        
+        protected void FlipXMovement()
+        {
+            Vector2 oldDirection = spriteMover.MovementDirection;
+            spriteMover.MovementDirection = new Vector2(oldDirection.x * -1, oldDirection.y);
+        }
+
+        protected void FlipYMovement()
+        {
+            Vector2 oldDirection = spriteMover.MovementDirection;
+            spriteMover.MovementDirection = new Vector2(oldDirection.x, oldDirection.y * -1);
+        }
 
     }
 }

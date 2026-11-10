@@ -7,7 +7,6 @@ public sealed class BoundsCollider : Singleton<BoundsCollider>
 {
     [SerializeField] private BoxCollider2D boxCollider2D;
     [SerializeField] private bool drawBounds = true;
-    private bool canDrawBounds = false;
     public Vector2 GetMaxPosition
     {
         get
@@ -30,26 +29,17 @@ public sealed class BoundsCollider : Singleton<BoundsCollider>
     {
         base.Awake();
         CheckReferences();
-        canDrawBounds = boxCollider2D != null && drawBounds;
+        drawBounds &= boxCollider2D != null;
         // detta är inte den bästa lösningen känner jag men ren implementation är inte det viktigaste nu.
         CustomBoundsCollider2D.BoundsCollider = this;
     }
 
     private void OnDrawGizmos()
     {
-        if (!canDrawBounds) return;
-        Vector2 bottomLeft = GetMinPosition;
-        Vector2 topRight = GetMaxPosition;
-        Vector2 topLeft = new Vector2(bottomLeft.x, topRight.y);
-        Vector2 BottomRight = new Vector2(topRight.x, bottomLeft.y);
-        //Left most part
-        Gizmos.DrawLine(bottomLeft, topLeft);
-        // right most part
-        Gizmos.DrawLine(BottomRight, topRight);
-        // Top part
-        Gizmos.DrawLine(topLeft, topRight);
-        // Bottom part
-        Gizmos.DrawLine(bottomLeft, BottomRight);
+        if (!drawBounds) return;
+        Bounds bounds = boxCollider2D.bounds;
+        Bounds testbounds = new Bounds(bounds.center, new Vector3(bounds.size.x, bounds.size.y, 10f));
+        testbounds.DrawAABBOutlineGizmo2D();
     }
 
     private void CheckReferences()

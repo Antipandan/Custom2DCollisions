@@ -1,4 +1,5 @@
-﻿using CustomUtility;
+﻿using System.Collections.Generic;
+using CustomUtility;
 using UnityEngine;
 
 namespace DefaultNamespace
@@ -12,9 +13,9 @@ namespace DefaultNamespace
             radius = (aabb.max.x - aabb.min.x) / 2f;
         }
 
-        protected override void CheckCollisionObjects()
+        public override Vector2[] ShapeNormals()
         {
-            return;
+            return new[] { Vector2.up };
         }
 
         protected override void CheckCollisionBounds()
@@ -40,11 +41,6 @@ namespace DefaultNamespace
             {
                 FlipYMovement();
             }
-        }
-
-        protected override void GetMaxAABB()
-        {
-            
         }
     }
 }

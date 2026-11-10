@@ -22,8 +22,15 @@ public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
     private void CheckSingleton(bool destroySingleton = false)
     {
         if (instance == null) instance = FindAnyObjectByType<T>();
-        if (instance == null) instance = CreateInstance();
-        else Destroy(destroySingleton ? gameObject : instance);
+        else
+        {
+            if (instance == null) instance = CreateInstance();
+            else
+            {
+                Debug.Log($"destroy singleton {typeof(T).Name}");
+                Destroy(destroySingleton ? gameObject : instance);
+            }
+        }
     }
 
     private static T CreateInstance()

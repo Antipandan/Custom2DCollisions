@@ -28,6 +28,15 @@ namespace CustomUtility
             return new Matrix2x2(1f, 0f, 0f, 1f);
         }
 
+        public static Matrix2x2 ConstructRotationMatrix(float angle)
+        {
+            float m00 = Mathf.Cos(angle);
+            float m01 = Mathf.Sin(angle);
+            float m10 = -Mathf.Sin(angle);
+            float m11 = Mathf.Cos(angle);
+            return new Matrix2x2(m00, m01, m10, m11);
+        }
+
         public static Vector2 operator *(Vector2 left, Matrix2x2 right)
         {
             return new Vector2(

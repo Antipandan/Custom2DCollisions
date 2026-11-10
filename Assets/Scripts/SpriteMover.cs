@@ -8,6 +8,7 @@ public sealed class SpriteMover : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Vector2 movementDirection = Vector2.zero;
     [SerializeField] public float magnitude = 1f;
+    [SerializeField] private float rotationSpeed = 15f;
     private BoundsCollider boundsCollider;
     private float movementSpeed = 1f;
     private static uint nrSpawned = 0;
@@ -23,16 +24,26 @@ public sealed class SpriteMover : MonoBehaviour
         get => spriteRenderer == null ? new Bounds().ZeroBounds() :  spriteRenderer.bounds;
     }
 
+    public Sprite Sprite
+    {
+        get => spriteRenderer.sprite;
+    }
+
+    public SpriteRenderer SpriteRenderer
+    {
+        get => spriteRenderer;
+    }
+
     private void Awake()
     {
         CheckReferences();
-        Debug.Log($"sprite: {SpriteBounds}");
         movementDirection = movementDirection.normalized;
     }
     
     private void Update()
     {
         UpdateMovement();
+        UpdateRotation();
     }
 
     private static void BuildSpriteMover(Vector2 position, Random rand)
@@ -63,5 +74,9 @@ public sealed class SpriteMover : MonoBehaviour
         Vector3 displacement = movementDirection * (movementSpeed * Time.deltaTime * magnitude);
         gameObject.transform.position += displacement;
     }
-    
+
+    private void UpdateRotation()
+    {
+        transform.Rotate(Vector3.forward, rotationSpeed);
+    }
 }

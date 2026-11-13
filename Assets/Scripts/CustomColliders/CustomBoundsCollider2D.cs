@@ -7,11 +7,13 @@ using UnityEngine;
     public abstract class CustomBoundsCollider2D : MonoBehaviour
     {
         [SerializeField] protected SpriteMover spriteMover;
-        [SerializeField] protected bool drawAABBOutline = false;
         [SerializeField] protected IntersectionCollisionStrategy intersectionStrategy;
+        [SerializeField] protected bool drawAABBOutline = false;
         protected static readonly List<CustomBoundsCollider2D> instantiatedColliders = new List<CustomBoundsCollider2D>();
         protected static readonly List<CollisionPairs> intersectingColliders = new List<CollisionPairs>();
         protected static BoundsCollider boundsCollider;
+        protected Vector2[] faceNormals = new []{Vector2.up};
+        protected Vector2[] rotatedFaceNormals;
         protected Bounds aabb;
         
         public static BoundsCollider BoundsCollider
@@ -26,17 +28,33 @@ using UnityEngine;
             set => aabb = value;
         }
 
+        public Vector2[] FaceNormals
+        {
+            get => faceNormals;
+        }
+
+        public SpriteMover SpriteMover
+        {
+            get => spriteMover;
+        }
+
+        public Vector2[] RotatedFaceNormals
+        {
+            get => rotatedFaceNormals;
+        }
+
         protected virtual void Awake()
         {
             CheckReferences();
             AddNewCustomBoundsCollider(this);
+            rotatedFaceNormals = faceNormals;
         }
 
         protected virtual void FixedUpdate()
         {
             CheckCollisionBounds();
-            List<CustomBoundsCollider2D> foundColliders = new List<CustomBoundsCollider2D>(2);
-            if (instantiatedColliders.Count < 2) return;
+            UpdateFaceNormals();
+            if (intersectingColliders.Count <= 0) return;
             CheckCollisionObjects();
         }
 
@@ -71,26 +89,20 @@ using UnityEngine;
 
         protected virtual void CheckCollisionObjects()
         {
+            if (intersectionStrategy == null) return;
             for (int i = 0; i < instantiatedColliders.Count; i++)
             {
                 CustomBoundsCollider2D boundsCollider2D = instantiatedColliders[i];
-                // detta känns fel men måste få det att fungera så...
-                CollisionPairs newCollisionPair = new CollisionPairs(this, boundsCollider2D);
+                CollisionPairs foundCollisionPairs = new CollisionPairs(this, boundsCollider2D);
 
-                if (CheckCollisionBroad(boundsCollider2D))
-                {
-                    Debug.Log($"is intersecting");
-                    if (!intersectingColliders.Contains(newCollisionPair)) intersectingColliders.Add(newCollisionPair);
-                }
-                else
-                {
-                    intersectingColliders.Remove(newCollisionPair);
-                }
+                if (intersectionStrategy.CheckCollisionBroad(foundCollisionPairs)) continue;
+                if (!intersectingColliders.Contains(foundCollisionPairs)) intersectingColliders.Add(foundCollisionPairs);
+                else intersectingColliders.Remove(foundCollisionPairs);
             }
-            intersectionStrategy?.DetectCollisions(intersectingColliders.ToArray());
+            intersectionStrategy?.DetectCollisionNarrow(intersectingColliders.ToArray());
         }
 
-        public virtual bool CheckCollisionBroad(CustomBoundsCollider2D otherCollider)
+        protected virtual bool CheckCollisionBroad(CustomBoundsCollider2D otherCollider)
         {
             return otherCollider != this && otherCollider.spriteMover.SpriteRenderer.bounds.Intersects(spriteMover.SpriteRenderer.bounds);
         }
@@ -109,6 +121,13 @@ using UnityEngine;
         
         protected abstract void CheckCollisionBounds();
 
-        public abstract Vector2[] ShapeNormals();
-
+        private void UpdateFaceNormals()
+        {
+            if (faceNormals == null || faceNormals.Length <= 0) return;
+            for (int i = 0; i < faceNormals.Length; i++)
+            {
+                rotatedFaceNormals[i] = faceNormals[i] * Matrix2x2.ConstructRotationMatrixDegrees(gameObject.transform.rotation.eulerAngles.z);
+            }
+        }
+        
     }

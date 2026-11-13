@@ -349,66 +349,37 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!1 &2053813754 stripped
+--- !u!1 &1838297097 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2609111263703828980, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
   m_PrefabInstance: {fileID: 8150301659761191920}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2053813755 stripped
+--- !u!114 &1838297099 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
   m_PrefabInstance: {fileID: 8150301659761191920}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2053813754}
+  m_GameObject: {fileID: 1838297097}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ecd7f0b3b360458987ee875a86c93728, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteMover
---- !u!114 &2053813758
+--- !u!114 &1838297102
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2053813754}
+  m_GameObject: {fileID: 1838297097}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d0e4961d2be48a8b706e9babd406612, type: 3}
+  m_Script: {fileID: 11500000, guid: 1dd28f83599c4cdcbbeaafad79655962, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DefaultNamespace.CustomBoundsCollider2DCircle
-  spriteMover: {fileID: 2053813755}
-  drawAABBOutline: 1
---- !u!1 &2115909275 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8079027745958047326, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
-  m_PrefabInstance: {fileID: 179125105990362007}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &2115909276 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
-  m_PrefabInstance: {fileID: 179125105990362007}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2115909275}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ecd7f0b3b360458987ee875a86c93728, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpriteMover
---- !u!114 &2115909279
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2115909275}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d0e4961d2be48a8b706e9babd406612, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DefaultNamespace.CustomBoundsCollider2DCircle
-  spriteMover: {fileID: 2115909276}
-  drawAABBOutline: 1
+  m_EditorClassIdentifier: Assembly-CSharp::CustomBoundsCollider2DRectangle
+  spriteMover: {fileID: 1838297099}
+  intersectionStrategy: {fileID: 11400000, guid: 516c50854fc7a9f43a0db48edc7107a7, type: 2}
+  drawAABBOutline: 0
 --- !u!1001 &179125105990362007
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -417,14 +388,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
-      propertyPath: rotationSpeed
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
-      propertyPath: movementDirection.y
-      value: -1
-      objectReference: {fileID: 0}
     - target: {fileID: 5858364845258617388, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -469,17 +432,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CircleSprite
       objectReference: {fileID: 0}
-    - target: {fileID: 8079027745958047326, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8079027745958047326, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2115909279}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
 --- !u!1001 &8150301659761191920
 PrefabInstance:
@@ -533,25 +489,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
-      propertyPath: rotationSpeed
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
-      propertyPath: movementDirection.x
-      value: 3.21
-      objectReference: {fileID: 0}
-    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
-      propertyPath: movementDirection.y
-      value: 1.58
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2010495737778570776, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2609111263703828980, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 2053813758}
+      addedObject: {fileID: 1838297102}
   m_SourcePrefab: {fileID: 100100000, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

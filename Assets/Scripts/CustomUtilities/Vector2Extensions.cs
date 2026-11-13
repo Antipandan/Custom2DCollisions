@@ -45,5 +45,11 @@ namespace CustomUtility
             Vector2 rotatedDiff = diff * rotationMatrix;
             return rotatedDiff + point;
         }
+
+        public static Vector2 Perpendicular(this Vector2 lhs)
+        {
+            return new Vector2(-lhs.y, lhs.x);
+        }
+        
     }
 }

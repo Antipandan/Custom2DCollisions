@@ -11,11 +11,7 @@ namespace DefaultNamespace
         {
             base.Awake();
             radius = (aabb.max.x - aabb.min.x) / 2f;
-        }
-
-        public override Vector2[] ShapeNormals()
-        {
-            return new[] { Vector2.up };
+            faceNormals = new[] { Vector2.up };
         }
 
         protected override void CheckCollisionBounds()

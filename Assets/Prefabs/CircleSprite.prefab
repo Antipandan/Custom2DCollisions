@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5858364845258617388}
   - component: {fileID: 3250602785385809313}
   - component: {fileID: 3475873289477684834}
+  - component: {fileID: 2643412933630350754}
   m_Layer: 0
   m_Name: CircleSprite
   m_TagString: Untagged
@@ -105,4 +106,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteMover
   spriteRenderer: {fileID: 3250602785385809313}
-  movementDirection: {x: 0, y: 0}
+  movementDirection: {x: 0, y: -1}
+  magnitude: 1
+  rotationSpeed: 1
+--- !u!114 &2643412933630350754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8079027745958047326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d0e4961d2be48a8b706e9babd406612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DefaultNamespace.CustomBoundsCollider2DCircle
+  spriteMover: {fileID: 3475873289477684834}
+  intersectionStrategy: {fileID: 11400000, guid: 516c50854fc7a9f43a0db48edc7107a7, type: 2}
+  drawAABBOutline: 0

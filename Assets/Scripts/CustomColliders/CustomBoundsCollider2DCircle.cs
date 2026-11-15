@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using CustomUtility;
 using UnityEngine;
 
@@ -7,6 +8,12 @@ namespace DefaultNamespace
     public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D
     {
         private float radius = 0f;
+
+        public float Radius
+        {
+            get => radius;
+        }
+
         protected override void Awake()
         {
             base.Awake();
@@ -23,6 +30,7 @@ namespace DefaultNamespace
             {
                 FlipXMovement();
             }
+            
             else if (gameObject.transform.position.x - radius <= minPosition.x)
             {
                 FlipXMovement();
@@ -37,6 +45,17 @@ namespace DefaultNamespace
             {
                 FlipYMovement();
             }
+        }
+        
+        public override float[] ProjectPointsOntoSeperatingAxis(Vector2 seperatingAxis)
+        {
+            Vector2 middle = transform.position;
+            float projectedValue = Vector2.Dot(middle, seperatingAxis);
+            float projectedValueRadiusPositive = projectedValue + radius;
+            float projectedValueRadiusNegative = projectedValue - radius;
+            float[] values = { projectedValueRadiusNegative, projectedValueRadiusPositive };
+            Array.Sort(values);
+            return new []{projectedValueRadiusPositive, projectedValueRadiusNegative};
         }
     }
 }

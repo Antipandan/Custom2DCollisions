@@ -38,6 +38,12 @@ using UnityEngine;
             get => spriteMover;
         }
 
+        public Vector2 MovementDirection
+        {
+            get => spriteMover.MovementDirection;
+            set => spriteMover.MovementDirection = value;
+        }
+
         public Vector2[] RotatedFaceNormals
         {
             get => rotatedFaceNormals;
@@ -107,19 +113,28 @@ using UnityEngine;
             return otherCollider != this && otherCollider.spriteMover.SpriteRenderer.bounds.Intersects(spriteMover.SpriteRenderer.bounds);
         }
 
-        protected void FlipXMovement()
+        public void FlipXMovement()
         {
             Vector2 oldDirection = spriteMover.MovementDirection;
             spriteMover.MovementDirection = new Vector2(oldDirection.x * -1, oldDirection.y);
         }
 
-        protected void FlipYMovement()
+        public void FlipYMovement()
         {
             Vector2 oldDirection = spriteMover.MovementDirection;
             spriteMover.MovementDirection = new Vector2(oldDirection.x, oldDirection.y * -1);
         }
         
         protected abstract void CheckCollisionBounds();
+
+        /// <summary>
+        /// Returns the min and max values that are projected onto a seperating axis.
+        /// Values will be sorted from minimum to maximum. Number of values depends on
+        /// the shape being checked for collision. Get minimum by indexing the first value
+        /// and the biggest by indexing into lenght of array - 1
+        /// </summary>
+        /// <param name="seperatingAxis">Seperating axis where points will be projected onto</param>
+        public abstract float[] ProjectPointsOntoSeperatingAxis(Vector2 seperatingAxis);
 
         private void UpdateFaceNormals()
         {

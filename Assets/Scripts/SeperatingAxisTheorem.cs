@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using CustomUtility;
 using DefaultNamespace;
@@ -33,9 +34,21 @@ public static class SeperatingAxisTheorem
 
         if (collider1Circle || collider2Circle)
         {
+            CustomBoundsCollider2DCircle circleCollider1 = (CustomBoundsCollider2DCircle)collider1;
+            CustomBoundsCollider2DCircle circleCollider2 = (CustomBoundsCollider2DCircle)collider2;
+            
             for (int i = 0; i < axis.Count; i++)
             {
                 Vector2 currentSeperatingAxis = axis[i];
+                float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
+                float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
+                if (Overlaps(projectedPoints1[0], projectedPoints1[1], projectedPoints2[0], projectedPoints2[1], out float overlapingAmount))
+                {
+                    float halfDisplacementAmount = overlapingAmount / 2f;
+                    HandleFlippingMovement(circleCollider1, circleCollider2);
+                    HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
+                    break;
+                }
             }
         }
         else
@@ -45,19 +58,14 @@ public static class SeperatingAxisTheorem
         }
 
         return true;
+
+
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool CheckSeperatingAxisTheorem(CollisionPairs pair1)
     {
         return CheckSeperatingAxisTheorem(pair1.Collider1, pair1.Collider2);
-    }
-    
-    private static Vector2 GetVectorMinMax
-
-    private static void ProjectCircleToAxis(CustomBoundsCollider2DCircle circleCollider, Vector2 axis)
-    {
-        
     }
 
     private static bool IsCircleSubtype(ref CustomBoundsCollider2D collider)
@@ -102,7 +110,6 @@ public static class SeperatingAxisTheorem
             TryAddNewAxis(localAxis, ref seperatingAxis, ref axisList);
         }
     }
-    
 
     private static void AddAxis(CustomBoundsCollider2D collider, ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
     {
@@ -120,5 +127,39 @@ public static class SeperatingAxisTheorem
         seperatingAxis.Add(axis);
         axisList.Add(axis);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static bool Overlaps(float min1, float min2, float max1, float max2, out float amount)
+    {
+        if (min1 > max2)
+        {
+            amount = min1 - max2;
+            return true;
+        }
+
+        if (min2 > max1)
+        {
+            amount = max2 - min1;
+            return true;
+        }
+
+        amount = 0;
+        return false;
+        
+    }
     
+    private static void HandleFlippingMovement(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
+    {
+        collider1.FlipYMovement();
+        collider1.FlipXMovement();
+        collider2.FlipXMovement();
+        collider2.FlipYMovement();
+    }
+
+    private static void HandleDisplacingColliders(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2, float halfDisplacementAmount)
+    {
+        collider1.transform.position += (Vector3)collider1.MovementDirection * halfDisplacementAmount;
+        collider2.transform.position += (Vector3)collider2.MovementDirection * halfDisplacementAmount;
+    }
+
 }

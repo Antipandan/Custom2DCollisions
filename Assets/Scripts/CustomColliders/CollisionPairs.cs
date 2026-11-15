@@ -23,7 +23,7 @@ public readonly struct CollisionPairs : IEquatable<CollisionPairs>
 
     public static bool operator ==(CollisionPairs lhs, CollisionPairs rhs)
     {
-        return lhs.collider1 == rhs.collider1 && lhs.collider2 == rhs.collider2;
+        return lhs.Equals(rhs);
     }
 
     public static bool operator !=(CollisionPairs lhs, CollisionPairs rhs)
@@ -33,8 +33,8 @@ public readonly struct CollisionPairs : IEquatable<CollisionPairs>
         
     public bool Equals(CollisionPairs other)
     {
-        // Rider generated
-        return Equals(collider1, other.collider1) && Equals(collider2, other.collider2);
+        return (collider1 == other.collider1 && collider2 == other.collider2) ||
+               (collider2 == other.collider2 && collider1 == other.collider1);
     }
 
     public override bool Equals(object obj)

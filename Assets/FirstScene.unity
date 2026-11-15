@@ -453,6 +453,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2643412933630350754, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
+      propertyPath: drawAABBOutline
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5858364845258617388, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

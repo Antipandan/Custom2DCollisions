@@ -6,13 +6,24 @@ using UnityEngine;
 [System.Serializable]
 public abstract class IntersectionCollisionStrategy : ScriptableObject
 {
+    public virtual bool SkipBroad
+    {
+        get => false;
+    }
+
+    public virtual bool SkipNarrow
+    {
+        get => false;
+    }
+    
     public virtual void DetectCollisionNarrow(CollisionPairs[] colliders)
     {
-        if (colliders.Length <= 1) return;
+        if (SkipNarrow || colliders.Length <= 1) return;
     }
 
     public virtual bool CheckCollisionBroad(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
+        if (SkipBroad) return true;
         bool earlyCheck = collider1 != collider2;
         bool intersectCheck = collider1.SpriteMover.SpriteRenderer.bounds.Intersects(collider2.SpriteMover.SpriteRenderer.bounds);
         return earlyCheck && intersectCheck;

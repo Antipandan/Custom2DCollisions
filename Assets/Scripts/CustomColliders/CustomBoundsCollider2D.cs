@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using CustomUtility;
 using DefaultNamespace;
@@ -10,7 +11,10 @@ using UnityEngine;
         [SerializeField] protected IntersectionCollisionStrategy intersectionStrategy;
         [SerializeField] protected bool drawAABBOutline = false;
         protected static readonly List<CustomBoundsCollider2D> instantiatedColliders = new List<CustomBoundsCollider2D>();
+        protected static readonly List<CollisionPairs> allCollisionPairs = new List<CollisionPairs>();
+        protected static readonly HashSet<CollisionPairs> intersectionCollidersLUT = new HashSet<CollisionPairs>();
         protected static readonly List<CollisionPairs> intersectingColliders = new List<CollisionPairs>();
+        protected const float kEpsilon = 0.0001f;
         protected static BoundsCollider boundsCollider;
         protected Vector2[] faceNormals = new []{Vector2.up};
         protected Vector2[] rotatedFaceNormals;
@@ -54,13 +58,13 @@ using UnityEngine;
             CheckReferences();
             AddNewCustomBoundsCollider(this);
             rotatedFaceNormals = faceNormals;
+            UpdateFaceNormals();
         }
 
         protected virtual void FixedUpdate()
         {
             CheckCollisionBounds();
             UpdateFaceNormals();
-            if (intersectingColliders.Count <= 0) return;
             CheckCollisionObjects();
         }
 
@@ -95,22 +99,74 @@ using UnityEngine;
 
         protected virtual void CheckCollisionObjects()
         {
-            if (intersectionStrategy == null) return;
-            for (int i = 0; i < instantiatedColliders.Count; i++)
-            {
-                CustomBoundsCollider2D boundsCollider2D = instantiatedColliders[i];
-                CollisionPairs foundCollisionPairs = new CollisionPairs(this, boundsCollider2D);
-
-                if (intersectionStrategy.CheckCollisionBroad(foundCollisionPairs)) continue;
-                if (!intersectingColliders.Contains(foundCollisionPairs)) intersectingColliders.Add(foundCollisionPairs);
-                else intersectingColliders.Remove(foundCollisionPairs);
-            }
-            intersectionStrategy?.DetectCollisionNarrow(intersectingColliders.ToArray());
+            if (intersectionStrategy == null || instantiatedColliders.Count <= 0) return;
+            CollisionPairs[] allCollisionPairs = FindAllCollisionPairs(instantiatedColliders);
+            Debug.Log($"all collision pairs: {allCollisionPairs.Length}");
+            CollisionPairs[] filteredCollisionPairs = FilterCollisionPairs(allCollisionPairs);
+            // this could probably be inlined but this is easier to read for me personally
+            intersectionStrategy?.DetectCollisionNarrow(filteredCollisionPairs);
         }
 
-        protected virtual bool CheckCollisionBroad(CustomBoundsCollider2D otherCollider)
+        private CollisionPairs[] FilterCollisionPairs(CollisionPairs[] collisionPairs)
         {
-            return otherCollider != this && otherCollider.spriteMover.SpriteRenderer.bounds.Intersects(spriteMover.SpriteRenderer.bounds);
+            List<CollisionPairs> collisionPairsList = new List<CollisionPairs>();
+            for (int i = 0; i < collisionPairs.Length; i++)
+            {
+                CollisionPairs pair = collisionPairs[i];
+                if (intersectionStrategy.CheckCollisionBroad(pair)) collisionPairsList.Add(pair);
+            }
+            return collisionPairsList.ToArray();
+        }
+
+        private CollisionPairs[] FindAllCollisionPairs(List<CustomBoundsCollider2D> colliders)
+        {
+            int length = colliders.Count;
+            // -2 for pair since there are two of them see combinatorics
+            int facLength = factorial(length);
+            int facDenominatorLength = factorial(length - 2);
+            int facSomething = factorial(2);
+            
+            int nrUniqueColliders = facLength / (facDenominatorLength * facSomething);
+            CollisionPairs[] collisionPairs = new CollisionPairs[nrUniqueColliders];
+            for (int i = 0; i < colliders.Count; i++)
+            {
+                bool hasAdded = false;
+                for (int j = i + 1; j < colliders.Count; j++)
+                {
+                    CustomBoundsCollider2D collider1 = colliders[i];
+                    CustomBoundsCollider2D collider2 = colliders[j];
+                    if (collider1 == collider2) continue;
+                    CollisionPairs pair = new CollisionPairs(collider1, collider2);
+                    if (hasAdded || collisionPairs.Contains(pair)) continue;
+                    hasAdded = true;
+                    collisionPairs[i] = pair;
+                }
+            }
+
+            return collisionPairs;
+
+            static int factorial(int n)
+            {
+                int result = 1;
+                for (int i = n; i >= 1; i--)
+                {
+                    result *= i;
+                }
+
+                return result;
+            }
+        }
+
+        private static void AddNewCollisionPair(CollisionPairs pair)
+        {
+            intersectionCollidersLUT.Add(pair);
+            intersectingColliders.Add(pair);
+        }
+
+        private static void RemoveCollisionPair(CollisionPairs pair)
+        {
+            intersectionCollidersLUT.Remove(pair);
+            intersectingColliders.Remove(pair);
         }
 
         public void FlipXMovement()
@@ -144,5 +200,4 @@ using UnityEngine;
                 rotatedFaceNormals[i] = faceNormals[i] * Matrix2x2.ConstructRotationMatrixDegrees(gameObject.transform.rotation.eulerAngles.z);
             }
         }
-        
     }

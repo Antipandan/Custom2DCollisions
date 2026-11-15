@@ -1,30 +1,21 @@
 ﻿using System.Collections.Generic;
 using DefaultNamespace;
+using UnityEngine;
+using UnityEngine.Events;
 
-public class CollisionDetection
+public class CollisionDetection : Singleton<CollisionDetection>
 {
-    private static CollisionDetection instance = null;
-    private List<CollisionPairs> colliderPairs = null;
-    public static CollisionDetection Instance
-    {
-        get
-        {
-            instance ??= new CollisionDetection();
-            return instance;
-        }
-    }
+    private readonly List<CollisionPairs> colliderPairs = new List<CollisionPairs>();
+    private UnityEvent onCollisionDetected = new UnityEvent();
 
-    private CollisionDetection()
+    public UnityEvent OnCollisionDetected
     {
-        instance = new CollisionDetection();
-        colliderPairs = new List<CollisionPairs>();
+        get => onCollisionDetected;
     }
-
-    public void ReserveSpace(int spaceToReserve)
+    
+    protected override void Awake()
     {
-        if (spaceToReserve <= colliderPairs.Count) return;
-        List<CollisionPairs> newPairs = new List<CollisionPairs>(spaceToReserve);
-        colliderPairs.AddRange(newPairs);
+        base.Awake();
     }
 
     public void CheckCollision(CollisionPairs[] pairs)
@@ -32,7 +23,7 @@ public class CollisionDetection
         int length = pairs.Length;
         for (int i = 0; i < length; i++)
         {
-            
+           SeperatingAxisTheorem.CheckSeperatingAxisTheorem(pairs[i]); 
         }
     }
 }

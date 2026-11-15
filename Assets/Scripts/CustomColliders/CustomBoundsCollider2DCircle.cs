@@ -28,22 +28,30 @@ namespace DefaultNamespace
             Vector2 maxPosition = boundsCollider.GetMaxPosition;
             if (gameObject.transform.position.x + radius >= maxPosition.x)
             {
+                float difference = maxPosition.x - radius - kEpsilon;
                 FlipXMovement();
+                gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
             }
             
             else if (gameObject.transform.position.x - radius <= minPosition.x)
             {
+                float difference = minPosition.x + radius + kEpsilon;
                 FlipXMovement();
+                gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
             }
 
             if (gameObject.transform.position.y + radius >= maxPosition.y)
             {
+                float difference = maxPosition.y - radius - kEpsilon;
                 FlipYMovement();
+                gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);
             }
             
             else if (gameObject.transform.position.y - radius <= minPosition.y)
             {
+                float difference = minPosition.y + radius + kEpsilon;
                 FlipYMovement();
+                gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);
             }
         }
         

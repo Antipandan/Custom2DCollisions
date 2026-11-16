@@ -57,7 +57,7 @@ namespace DefaultNamespace
         
         public override float[] ProjectPointsOntoSeperatingAxis(Vector2 seperatingAxis)
         {
-            Vector2 middle = transform.position;
+            Vector2 middle = new Vector2(gameObject.transform.position.x, gameObject.transform.position.y);
             float projectedValue = Vector2.Dot(middle, seperatingAxis);
             float projectedValueRadiusPositive = projectedValue + radius;
             float projectedValueRadiusNegative = projectedValue - radius;

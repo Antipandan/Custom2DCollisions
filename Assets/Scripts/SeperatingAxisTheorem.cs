@@ -34,7 +34,6 @@ public static class SeperatingAxisTheorem
 
         if (collider1 is CustomBoundsCollider2DCircle circleCollider1 && collider2 is CustomBoundsCollider2DCircle circleCollider2)
         {
-            Debug.Log($"circle circle");
             CircleCircle(circleCollider1, circleCollider2, ref axis, ref seperatingAxis);
         }
         else
@@ -53,8 +52,10 @@ public static class SeperatingAxisTheorem
                 Vector2 currentSeperatingAxis = axisList[i];
                 float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
                 float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
-                if (Overlaps(projectedPoints1[0], projectedPoints1[1], projectedPoints2[0], projectedPoints2[1], out float overlapingAmount))
+                CollisionDetection.Instance.RenderSAT(axisList[i]);
+                if (Overlaps(projectedPoints1[0], projectedPoints2[0], projectedPoints1[1], projectedPoints2[1], out float overlapingAmount))
                 {
+                    Debug.Log($"overlapping amount: {overlapingAmount}");
                     float halfDisplacementAmount = overlapingAmount / 2f;
                     HandleFlippingMovement(circleCollider1, circleCollider2);
                     HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
@@ -92,13 +93,8 @@ public static class SeperatingAxisTheorem
         CustomBoundsCollider2D collider, ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
     {
         Vector2 difference = circleCollider.transform.position - collider.transform.position;
-        Vector2 axis = Vector2.Perpendicular(difference.normalized);
-        ClearAddAxis(axis, ref seperatingAxis, ref axisList);
-        for (int i = 0; i < collider.RotatedFaceNormals.Length; i++)
-        {
-            Vector2 localAxis = collider.RotatedFaceNormals[i];
-            TryAddNewAxis(localAxis, ref seperatingAxis, ref axisList);
-        }
+        Vector2 axis = difference.normalized;
+        TryAddNewAxis(axis, ref seperatingAxis, ref axisList);
     }
 
     private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
@@ -138,15 +134,35 @@ public static class SeperatingAxisTheorem
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool Overlaps(float min1, float min2, float max1, float max2, out float amount)
     {
-        if (min1 > max2)
+        // holy spaghetti in esscence checks if a range of numbers is inside another range of numbers e.g is the numbers 1-2 inside 1.5 and 3? 
+        float localMin1 = MathF.Min(min1, max1);
+        float localMin2 = Mathf.Min(min2, max2);
+        float localMax1 = Mathf.Max(max1, min1);
+        float localMax2 = Mathf.Max(max2, min2);
+        float difference1 = localMax1 - localMin1;
+        float difference2 = localMax2 - localMin2;
+
+        if (localMin2 >= localMin1 && localMin2 <= localMin1 + difference1)
         {
-            amount = min1 - max2;
+            amount = localMin2 - localMin1;
             return true;
         }
 
-        if (min2 > max1)
+        if (localMax2 >= localMin1 && localMax2 <= localMin1 + difference1)
         {
-            amount = max2 - min1;
+            amount = localMax2 - localMin1;
+            return true;
+        }
+
+        if (localMin1 >= localMin2 && localMin1 <= localMin2 + difference2)
+        {
+            amount = localMin1 - localMin2;
+            return true;
+        }
+
+        if (localMax1 >= localMin2 && localMax1 <= localMin2 + difference2)
+        {
+            amount = localMax1 - localMin2;
             return true;
         }
 

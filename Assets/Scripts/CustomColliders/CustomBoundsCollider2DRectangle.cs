@@ -36,11 +36,11 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D
 
     public override float[] ProjectPointsOntoSeperatingAxis(Vector2 seperatingAxis)
     {
-        if (rotatedFaceNormals == null) return null;
-        float point1 = Vector2.Dot(rotatedFaceNormals[0], seperatingAxis);
-        float point2 = Vector2.Dot(rotatedFaceNormals[1], seperatingAxis);
-        float point3 = Vector2.Dot(rotatedFaceNormals[2], seperatingAxis);
-        float point4 = Vector2.Dot(rotatedFaceNormals[3], seperatingAxis);
+        if (RotatedFaceNormals == null) return null;
+        float point1 = Vector2.Dot(RotatedFaceNormals[0], seperatingAxis);
+        float point2 = Vector2.Dot(RotatedFaceNormals[1], seperatingAxis);
+        float point3 = Vector2.Dot(RotatedFaceNormals[2], seperatingAxis);
+        float point4 = Vector2.Dot(RotatedFaceNormals[3], seperatingAxis);
         float[] results = new []{point1, point2, point3, point4};
         Array.Sort(results);
         return results;

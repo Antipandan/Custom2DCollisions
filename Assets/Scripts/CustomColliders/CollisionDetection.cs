@@ -1,12 +1,19 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using CustomUtility;
 using DefaultNamespace;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 public class CollisionDetection : Singleton<CollisionDetection>
 {
-    private readonly List<CollisionPairs> colliderPairs = new List<CollisionPairs>();
+    [SerializeField] private IntersectionCollisionStrategy collisionStrategy;
+    private readonly List<CollisionPairs> allCollisionPairs = new List<CollisionPairs>();
+    private readonly List<CustomBoundsCollider2D> collidersInScene = new List<CustomBoundsCollider2D>();
+    private readonly HashSet<CustomBoundsCollider2D> collidersInSceneLUT = new HashSet<CustomBoundsCollider2D>();
     private UnityEvent onCollisionDetected = new UnityEvent();
+    public Action<CustomBoundsCollider2D> onNewColliderMade;
 
     public UnityEvent OnCollisionDetected
     {
@@ -16,14 +23,132 @@ public class CollisionDetection : Singleton<CollisionDetection>
     protected override void Awake()
     {
         base.Awake();
+        CheckReferences();
     }
 
-    public void CheckCollision(CollisionPairs[] pairs)
+    private void OnEnable()
     {
-        int length = pairs.Length;
-        for (int i = 0; i < length; i++)
+        SubscribeEvents();
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribeEvents();
+    }
+
+    private void Update()
+    {
+        CheckCollision();
+    }
+
+    private void CheckReferences()
+    {
+        AddElementCollection(FindObjectsByType<CustomBoundsCollider2D>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        allCollisionPairs.AddRange(CalculateAllCollisionPairs());
+    }
+
+    private CollisionPairs[] CalculateAllCollisionPairs()
+    {
+        if (collidersInScene.Count <= 1) return null;
+        int length = allCollisionPairs.Count;
+        int reservedSize = Factorial(length) / (Factorial(length - 2) * Factorial(2));
+        CollisionPairs[] result = new CollisionPairs[reservedSize];
+        for (int i = 0; i < collidersInScene.Count; i++)
         {
-           SeperatingAxisTheorem.CheckSeperatingAxisTheorem(pairs[i]); 
+            for (int j = i + 1; j < collidersInScene.Count; j++)
+            {
+                CustomBoundsCollider2D collider1 = collidersInScene[i];
+                CustomBoundsCollider2D collider2 = collidersInScene[j];
+                if (collider1 != collider2)
+                {
+                    allCollisionPairs.Add(new CollisionPairs(collider1, collider2));
+                }
+            }
+        }
+        return result;
+
+        static int Factorial(int n)
+        {
+            int result = 1;
+            for (int i = n; i >= 1; i--)
+            {
+                result *= i;
+            }
+            return result;
         }
     }
+
+    private void SubscribeEvents()
+    {
+        SceneManager.sceneUnloaded += Cleanup;
+    }
+
+    private void UnsubscribeEvents()
+    {
+        SceneManager.sceneUnloaded -= Cleanup;
+    }
+
+    private void Cleanup(Scene scene)
+    {
+        ClearCollections();
+    }
+
+    private void ClearCollections()
+    {
+        collidersInScene.Clear();
+        collidersInSceneLUT.Clear();
+    }
+
+    private bool AddElementCollection(CustomBoundsCollider2D newCollider)
+    {
+        // ReSharper disable once InvertIf
+        if (collidersInSceneLUT.Add(newCollider))
+        {
+            collidersInScene.Add(newCollider);
+            return true;
+        }
+        return false;
+    }
+
+    private void AddElementCollection(CustomBoundsCollider2D[] newColliders)
+    {
+        for (int i = 0; i < newColliders.Length; i++)
+        {
+            AddElementCollection(newColliders[i]);
+        }
+    }
+
+    private void RecalculateCollisionPairs(CustomBoundsCollider2D newCollider)
+    {
+        CollisionPairs[] newPairs = new CollisionPairs[collidersInScene.Count];
+        for (int i = 0; i < collidersInScene.Count; i++)
+        {
+            newPairs[i] = new CollisionPairs(newCollider, collidersInScene[i]);
+        }
+        allCollisionPairs.AddRange(newPairs);
+    }
+
+    public void CheckCollision()
+    {
+        if (collisionStrategy == null) Logging.LogNullReferenceError(nameof(collisionStrategy), parentObject: gameObject);
+        int length = allCollisionPairs.Count;
+        for (int i = 0; i < length; i++)
+        {
+            CollisionPairs currentPair = allCollisionPairs[i];
+            if (collisionStrategy.CheckCollisionBroad(currentPair))
+            {
+                collisionStrategy.DetectCollisionNarrow(currentPair);
+            }
+        }
+    }
+
+    public void PublishOnNewColliderMade(CustomBoundsCollider2D newCollider)
+    {
+        if (AddElementCollection(newCollider))
+        {
+            RecalculateCollisionPairs(newCollider);
+        }
+        
+    }
+    
 }

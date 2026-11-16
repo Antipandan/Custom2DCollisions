@@ -14,7 +14,7 @@ public static class SeperatingAxisTheorem
         get => collisionTolerance;
     }
 
-    public static bool CheckSeperatingAxisTheorem(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
+    public static bool CheckSeparatingAxisTheorem(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
         HashSet<Vector2> seperatingAxis = new HashSet<Vector2>();
         List<Vector2> axis = new List<Vector2>();
@@ -32,14 +32,25 @@ public static class SeperatingAxisTheorem
             HandleCircleSubtype(circleCollider2D, collider1, ref seperatingAxis, ref axis);
         }
 
-        if (collider1Circle || collider2Circle)
+        if (collider1 is CustomBoundsCollider2DCircle circleCollider1 && collider2 is CustomBoundsCollider2DCircle circleCollider2)
         {
-            CustomBoundsCollider2DCircle circleCollider1 = (CustomBoundsCollider2DCircle)collider1;
-            CustomBoundsCollider2DCircle circleCollider2 = (CustomBoundsCollider2DCircle)collider2;
-            
-            for (int i = 0; i < axis.Count; i++)
+            Debug.Log($"circle circle");
+            CircleCircle(circleCollider1, circleCollider2, ref axis, ref seperatingAxis);
+        }
+        else
+        {
+            HandleGeneralConvexShape(collider1, collider2, ref seperatingAxis, ref axis);
+        }
+
+        return true;
+
+        static void CircleCircle(CustomBoundsCollider2DCircle circleCollider1,
+            CustomBoundsCollider2DCircle circleCollider2, ref List<Vector2> axisList,
+            ref HashSet<Vector2> seperatingAxis)
+        {
+            for (int i = 0; i < axisList.Count; i++)
             {
-                Vector2 currentSeperatingAxis = axis[i];
+                Vector2 currentSeperatingAxis = axisList[i];
                 float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
                 float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
                 if (Overlaps(projectedPoints1[0], projectedPoints1[1], projectedPoints2[0], projectedPoints2[1], out float overlapingAmount))
@@ -51,26 +62,22 @@ public static class SeperatingAxisTheorem
                 }
             }
         }
-        else
-        {
-            HandleGeneralConvexShape(collider1, collider2, ref seperatingAxis, ref axis);
-            
-        }
-
-        return true;
-
-
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool CheckSeperatingAxisTheorem(CollisionPairs pair1)
+    public static bool CheckSeparatingAxisTheorem(CollisionPairs pair1)
     {
-        return CheckSeperatingAxisTheorem(pair1.Collider1, pair1.Collider2);
+        return CheckSeparatingAxisTheorem(pair1.Collider1, pair1.Collider2);
     }
 
     private static bool IsCircleSubtype(ref CustomBoundsCollider2D collider)
     {
-        return collider is CustomBoundsCollider2DCircle;
+        if (collider is CustomBoundsCollider2DCircle)
+        {
+            // Debug.Log($"gameObject: {collider.gameObject.name} is a circle collider");
+            return true;
+        }
+        return false;
     }
 
     private static void TryAddNewAxis(Vector2 axis, ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)

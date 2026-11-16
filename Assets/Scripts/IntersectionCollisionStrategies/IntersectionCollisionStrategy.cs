@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using DefaultNamespace;
+using JetBrains.Annotations;
 using UnityEngine;
 
 [System.Serializable]
@@ -16,9 +17,14 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
         get => false;
     }
     
-    public virtual void DetectCollisionNarrow(CollisionPairs[] colliders)
+    public virtual void DetectCollisionNarrow([CanBeNull] CollisionPairs[] colliders)
     {
-        if (SkipNarrow || colliders.Length <= 1) return;
+        if (SkipNarrow || colliders == null || colliders.Length <= 1) return;
+    }
+
+    public virtual void DetectCollisionNarrow(CollisionPairs pair)
+    {
+        if (pair.Collider1 == null || pair.Collider2 == null) return;
     }
 
     public virtual bool CheckCollisionBroad(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)

@@ -1,13 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using CustomUtility;
+using JetBrains.Annotations;
+using Unity.VisualScripting;
 using UnityEngine;
+using Random = Unity.Mathematics.Random;
 
 namespace DefaultNamespace
 {
     public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D
     {
         private float radius = 0f;
+        
 
         public float Radius
         {
@@ -65,5 +69,12 @@ namespace DefaultNamespace
             Array.Sort(values);
             return new []{projectedValueRadiusPositive, projectedValueRadiusNegative};
         }
+
+        public static CircleCollider2D CreateCircleCollider2D(Vector2 spawnPosition, float radius, [CanBeNull]SpriteMover mover)
+        {
+            CircleCollider2D collider = Instantiate(new GameObject()).AddComponent<CircleCollider2D>();
+            return null;
+        }
+        
     }
 }

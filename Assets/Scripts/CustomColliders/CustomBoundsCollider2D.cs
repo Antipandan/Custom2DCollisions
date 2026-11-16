@@ -8,7 +8,6 @@ using UnityEngine;
     public abstract class CustomBoundsCollider2D : MonoBehaviour
     {
         [SerializeField] protected SpriteMover spriteMover;
-        [SerializeField] protected IntersectionCollisionStrategy intersectionStrategy;
         [SerializeField] protected bool drawAABBOutline = false;
         protected const float kEpsilon = 0.0001f;
         protected static BoundsCollider boundsCollider;
@@ -79,59 +78,6 @@ using UnityEngine;
                 aabb = spriteMover.SpriteBounds;
             }
         }
-        
-
-        private CollisionPairs[] FilterCollisionPairs(CollisionPairs[] collisionPairs)
-        {
-            List<CollisionPairs> collisionPairsList = new List<CollisionPairs>();
-            for (int i = 0; i < collisionPairs.Length; i++)
-            {
-                CollisionPairs pair = collisionPairs[i];
-                if (intersectionStrategy.CheckCollisionBroad(pair)) collisionPairsList.Add(pair);
-            }
-            return collisionPairsList.ToArray();
-        }
-
-        private static CollisionPairs[] FindAllCollisionPairs(List<CustomBoundsCollider2D> colliders)
-        {
-            if (colliders.Count <= 1) return null;
-            int length = colliders.Count;
-            // -2 for pair since there are two of them see combinatorics
-            int facLength = factorial(length);
-            int facDenominatorLength = factorial(length - 2);
-            int facSomething = factorial(2);
-            
-            int nrUniqueColliders = facLength / (facDenominatorLength * facSomething);
-            CollisionPairs[] collisionPairs = new CollisionPairs[nrUniqueColliders];
-            
-            for (int i = 0; i < colliders.Count; i++)
-            {
-                bool hasAdded = false;
-                for (int j = i + 1; j < colliders.Count; j++)
-                {
-                    CustomBoundsCollider2D collider1 = colliders[i];
-                    CustomBoundsCollider2D collider2 = colliders[j];
-                    if (collider1 == collider2) continue;
-                    CollisionPairs pair = new CollisionPairs(collider1, collider2);
-                    if (hasAdded || collisionPairs.Contains(pair)) continue;
-                    hasAdded = true;
-                    collisionPairs[i] = pair;
-                }
-            }
-
-            return collisionPairs;
-
-            static int factorial(int n)
-            {
-                int result = 1;
-                for (int i = n; i >= 1; i--)
-                {
-                    result *= i;
-                }
-
-                return result;
-            }
-        }
 
         public void FlipXMovement()
         {
@@ -166,4 +112,5 @@ using UnityEngine;
             }
             return result;
         }
+
     }

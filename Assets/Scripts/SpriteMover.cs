@@ -1,9 +1,10 @@
 ﻿using System;
 using CustomUtility;
+using CustomUtility.CopyComponent;
 using UnityEngine;
 using Random = System.Random;
 
-public sealed class SpriteMover : MonoBehaviour
+public sealed class SpriteMover : MonoBehaviour , ICustomCopy<SpriteMover>
 {
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Vector2 movementDirection = Vector2.zero;
@@ -46,7 +47,7 @@ public sealed class SpriteMover : MonoBehaviour
         UpdateRotation();
     }
 
-    private static void BuildSpriteMover(Vector2 position, Random rand)
+    private static void BuildSpriteMover(Vector2 position, Random rand, uint movementMagnitude = 0)
     {
         string gameObjectName = $"{nameof(SpriteMover)}-Copy({nrSpawned})";
         nrSpawned++;
@@ -54,8 +55,9 @@ public sealed class SpriteMover : MonoBehaviour
         SpriteMover mover = go.AddComponent<SpriteMover>();
         mover.transform.position = position;
         mover.transform.rotation = Quaternion.identity;
-        
         mover.movementDirection.RandomizeVector(Vector2.zero, Vector2.one, rand);
+        if (movementMagnitude <= 0) mover.magnitude = rand.Next(0, 5);
+        else mover.magnitude = Mathf.Min(movementMagnitude, ushort.MaxValue);
     }
 
     private void CheckReferences()
@@ -78,5 +80,15 @@ public sealed class SpriteMover : MonoBehaviour
     private void UpdateRotation()
     {
         transform.Rotate(Vector3.forward, rotationSpeed);
+    }
+
+    public void CopyComponent(SpriteMover target)
+    {
+        target.boundsCollider = this.boundsCollider;
+        target.magnitude = this.magnitude;
+        target.MovementDirection = this.movementDirection;
+        target.movementSpeed = this.movementSpeed;
+        target.rotationSpeed = this.rotationSpeed;
+        target.spriteRenderer = this.spriteRenderer;
     }
 }

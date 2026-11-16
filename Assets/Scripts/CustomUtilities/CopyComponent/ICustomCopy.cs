@@ -5,6 +5,6 @@ namespace CustomUtility.CopyComponent
 {
     public interface ICustomCopy<in TComponent> where TComponent : Component
     {
-        public void CopyComponent(TComponent source, TComponent target);
+        public void CopyComponent(TComponent target);
     }
 }

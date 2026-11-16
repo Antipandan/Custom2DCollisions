@@ -10,7 +10,6 @@ using Vectors;
 public class CollisionDetection : Singleton<CollisionDetection>
 {
     [SerializeField] private IntersectionCollisionStrategy collisionStrategy;
-    [SerializeField] private VectorRenderer vectorRenderer;
     private readonly List<CollisionPairs> allCollisionPairs = new List<CollisionPairs>();
     private readonly List<CustomBoundsCollider2D> collidersInScene = new List<CustomBoundsCollider2D>();
     private readonly HashSet<CustomBoundsCollider2D> collidersInSceneLUT = new HashSet<CustomBoundsCollider2D>();
@@ -43,14 +42,7 @@ public class CollisionDetection : Singleton<CollisionDetection>
     {
         CheckCollision();
     }
-
-    public void RenderSAT(Vector2 vector2)
-    {
-        using (vectorRenderer.Begin())
-        {
-            vectorRenderer.Draw(Vector3.zero, vector2, Color.red);
-        }
-    }
+    
 
     private void CheckReferences()
     {
@@ -159,7 +151,5 @@ public class CollisionDetection : Singleton<CollisionDetection>
         {
             RecalculateCollisionPairs(newCollider);
         }
-        
     }
-    
 }

@@ -52,7 +52,6 @@ public static class SeperatingAxisTheorem
                 Vector2 currentSeperatingAxis = axisList[i];
                 float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
                 float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
-                CollisionDetection.Instance.RenderSAT(axisList[i]);
                 if (Overlaps(projectedPoints1[0], projectedPoints2[0], projectedPoints1[1], projectedPoints2[1], out float overlapingAmount))
                 {
                     Debug.Log($"overlapping amount: {overlapingAmount}");
@@ -173,10 +172,10 @@ public static class SeperatingAxisTheorem
     
     private static void HandleFlippingMovement(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
-        collider1.FlipYMovement();
-        collider1.FlipXMovement();
-        collider2.FlipXMovement();
-        collider2.FlipYMovement();
+        Vector2 difference2 = (collider2.transform.position - collider1.transform.position);
+        Vector2 difference1 = (collider1.transform.position - collider2.transform.position);
+        collider1.MovementDirection = difference1;
+        collider2.MovementDirection = difference2;
     }
 
     private static void HandleDisplacingColliders(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2, float halfDisplacementAmount)

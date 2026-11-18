@@ -21,61 +21,26 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
         faceNormals = new[] { Vector2.up };
     }
 
-    protected override void CheckCollisionBounds()
-    {
-        // spaghetti but computer like I think!
-        Vector2 minPosition = boundsCollider.GetMinPosition;
-        Vector2 maxPosition = boundsCollider.GetMaxPosition;
-        if (gameObject.transform.position.x + radius >= maxPosition.x)
-        {
-            float difference = maxPosition.x - radius - kEpsilon;
-            FlipXMovement();
-            gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
-        }
-
-        else if (gameObject.transform.position.x - radius <= minPosition.x)
-        {
-            float difference = minPosition.x + radius + kEpsilon;
-            FlipXMovement();
-            gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
-        }
-
-        if (gameObject.transform.position.y + radius >= maxPosition.y)
-        {
-            float difference = maxPosition.y - radius - kEpsilon;
-            FlipYMovement();
-            gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);
-        }
-
-        else if (gameObject.transform.position.y - radius <= minPosition.y)
-        {
-            float difference = minPosition.y + radius + kEpsilon;
-            FlipYMovement();
-            gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);
-        }
-    }
-
-    public override float[] ProjectPointsOntoSeperatingAxis(Vector2 seperatingAxis)
+    public override float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis)
     {
         Vector2 middle = new Vector2(gameObject.transform.position.x, gameObject.transform.position.y);
-        float projectedValue = Vector2.Dot(middle, seperatingAxis);
+        float projectedValue = Vector2.Dot(middle, separatingAxis);
         float projectedValueRadiusPositive = projectedValue + radius;
         float projectedValueRadiusNegative = projectedValue - radius;
         float[] values = { projectedValueRadiusNegative, projectedValueRadiusPositive };
         Array.Sort(values);
-        return new[] { projectedValueRadiusPositive, projectedValueRadiusNegative };
+        return values;
     }
 
-    public static CircleCollider2D CreateCircleCollider2D(Vector2 spawnPosition, float radius,
+    public static CustomBoundsCollider2DCircle CreateCircleCollider2D(Vector2 spawnPosition, float radius,
         [CanBeNull] SpriteMover mover)
     {
-        CircleCollider2D collider = Instantiate(new GameObject()).AddComponent<CircleCollider2D>();
-        return null;
-    }
-
-    public override void Randomize(System.Random rand)
-    {
-        base.Randomize(rand);
+        CustomBoundsCollider2DCircle collider = Instantiate(new GameObject()).AddComponent<CustomBoundsCollider2DCircle>();
+        collider.radius = radius;
+        collider.transform.position = spawnPosition;
+        SpriteMover localMover = collider.AddComponent<SpriteMover>();
+        if (mover != null) mover.CopyComponent(localMover);
+        return collider;
     }
 }
     

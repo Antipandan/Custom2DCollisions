@@ -23,7 +23,6 @@ public class CollisionDetection : Singleton<CollisionDetection>
     {
         base.Awake();
         CheckReferences();
-        
     }
 
     private void OnEnable()
@@ -41,16 +40,19 @@ public class CollisionDetection : Singleton<CollisionDetection>
         CheckCollision();
     }
     
-
     private void CheckReferences()
     {
-        AddElementCollection(FindObjectsByType<CustomBoundsCollider2D>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        AddElementCollection(FindObjectsByType<CustomBoundsCollider2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
         allCollisionPairs.AddRange(CalculateAllCollisionPairs());
     }
 
     private CollisionPairs[] CalculateAllCollisionPairs()
     {
-        if (collidersInScene.Count <= 1) return null;
+        if (collidersInScene.Count <= 1)
+        {
+            Debug.Log($"returning null");
+            return null;
+        }
         int length = allCollisionPairs.Count;
         int reservedSize = Factorial(length) / (Factorial(length - 2) * Factorial(2));
         CollisionPairs[] result = new CollisionPairs[reservedSize];

@@ -89,8 +89,47 @@ using UnityEngine;
             Vector2 oldDirection = spriteMover.MovementDirection;
             spriteMover.MovementDirection = new Vector2(oldDirection.x, oldDirection.y * -1);
         }
-        
-        protected abstract void CheckCollisionBounds();
+
+        protected virtual void CheckCollisionBounds()
+        {
+            // spaghetti but computer like I think!
+            Vector2 minPosition = boundsCollider.GetMinPosition;
+            Vector2 maxPosition = boundsCollider.GetMaxPosition;
+            Bounds shapeBounds = spriteMover.SpriteRenderer.bounds;
+            float radius = shapeBounds.extents.x;
+            if (gameObject.transform.position.x + radius >= maxPosition.x)
+            {
+                Debug.Log($"here for {gameObject.name} collided with right");
+                float difference = maxPosition.x - radius - kEpsilon;
+                FlipXMovement();
+                gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
+            }
+
+            else if (gameObject.transform.position.x - radius <= minPosition.x)
+            {
+                Debug.Log($"here for {gameObject.name} collided with left");
+                float difference = minPosition.x + radius + kEpsilon;
+                FlipXMovement();
+                gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
+            }
+
+            if (gameObject.transform.position.y + radius >= maxPosition.y)
+            {
+                Debug.Log($"here for {gameObject.name} collided with top");
+
+                float difference = maxPosition.y - radius - kEpsilon;
+                FlipYMovement();
+                gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);
+            }
+
+            else if (gameObject.transform.position.y - radius <= minPosition.y)
+            {
+                Debug.Log($"here for {gameObject.name} collided with bottom");
+                float difference = minPosition.y + radius + kEpsilon;
+                FlipYMovement();
+                gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);
+            }
+        }
 
         /// <summary>
         /// Returns the min and max values that are projected onto a seperating axis.
@@ -98,8 +137,8 @@ using UnityEngine;
         /// the shape being checked for collision. Get minimum by indexing the first value
         /// and the biggest by indexing into lenght of array - 1
         /// </summary>
-        /// <param name="seperatingAxis">Seperating axis where points will be projected onto</param>
-        public abstract float[] ProjectPointsOntoSeperatingAxis(Vector2 seperatingAxis);
+        /// <param name="separatingAxis">Seperating axis where points will be projected onto</param>
+        public abstract float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis);
 
         private Vector2[] UpdateFaceNormals()
         {

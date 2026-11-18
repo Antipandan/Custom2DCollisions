@@ -33,7 +33,7 @@ public static class SeperatingAxisTheorem
 
         if (collider1 is CustomBoundsCollider2DCircle circleCollider1 && collider2 is CustomBoundsCollider2DCircle circleCollider2)
         {
-            CircleCircle(circleCollider1, circleCollider2, ref axis, ref seperatingAxis);
+            CircleCircle(circleCollider1, circleCollider2, ref axis);
         }
         else
         {
@@ -43,22 +43,40 @@ public static class SeperatingAxisTheorem
         return true;
 
         static void CircleCircle(CustomBoundsCollider2DCircle circleCollider1,
-            CustomBoundsCollider2DCircle circleCollider2, ref List<Vector2> axisList,
-            ref HashSet<Vector2> seperatingAxis)
+            CustomBoundsCollider2DCircle circleCollider2, ref List<Vector2> axisList)
         {
             for (int i = 0; i < axisList.Count; i++)
             {
-                Vector2 currentSeperatingAxis = axisList[i];
-                float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
-                float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeperatingAxis(currentSeperatingAxis);
-                if (Overlaps(projectedPoints1[0], projectedPoints2[0], projectedPoints1[1], projectedPoints2[1], out float overlapingAmount))
+                Vector2 currentSeparatingAxis = axisList[i];
+                float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
+                float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
+                if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[1], projectedPoints2[1], out float overlapingAmount))
                 {
-                    Debug.Log($"overlapping amount: {overlapingAmount}");
+                    Debug.Log($"cirlces are overlapping!");
                     float halfDisplacementAmount = overlapingAmount / 2f;
                     HandleFlippingMovement(circleCollider1, circleCollider2);
                     HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
                     break;
                 }
+            }
+        }
+    }
+    
+    private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
+        ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
+    {
+        AddNormalAxis(collider1, ref seperatingAxis, ref axisList);
+        AddNormalAxis(collider2, ref seperatingAxis, ref axisList);
+        for (int i = 0; i < axisList.Count; i++)
+        {
+            Vector2 currentSeparatingAxis = axisList[i];
+            float[] projectedPoints1 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
+            float[] projectedPoints2 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
+            if (OverlapsConvex(projectedPoints1, projectedPoints2, out float overlapingAmount))
+            {
+                float halfDisplacementAmount = overlapingAmount / 2f;
+                HandleFlippingMovement(collider1, collider2);
+                HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
             }
         }
     }
@@ -95,13 +113,6 @@ public static class SeperatingAxisTheorem
         TryAddNewAxis(axis, ref seperatingAxis, ref axisList);
     }
 
-    private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
-        ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
-    {
-        AddNormalAxis(collider1, ref seperatingAxis, ref axisList);
-        AddNormalAxis(collider2, ref seperatingAxis, ref axisList);
-    }
-
     private static void AddNormalAxis(CustomBoundsCollider2D collider, ref HashSet<Vector2> seperatingAxis,
         ref List<Vector2> axisList)
     {
@@ -130,7 +141,7 @@ public static class SeperatingAxisTheorem
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool Overlaps(float min1, float min2, float max1, float max2, out float amount)
+    private static bool OverlapsCircle(float min1, float min2, float max1, float max2, out float amount)
     {
         // holy spaghetti in esscence checks if a range of numbers is inside another range of numbers e.g is the numbers 1-2 inside 1.5 and 3? 
         float localMin1 = MathF.Min(min1, max1);
@@ -167,6 +178,66 @@ public static class SeperatingAxisTheorem
         amount = 0;
         return false;
         
+    }
+
+    private static bool OverlapsConvex(float[] values1, float[] values2, out float amount)
+    {
+        amount = 0f;
+
+        float min1 = GetMinMaxValue(values1, true, null); float min2 = GetMinMaxValue(values2, true, null);
+        float max1 = GetMinMaxValue(values1, false, null); float max2 = GetMinMaxValue(values2, false, null);
+        
+        float localMin1 = MathF.Min(min1, max1);
+        float localMin2 = MathF.Min(min2, max2);
+        float localMax1 = Mathf.Max(min1, max1);
+        float localMax2 = Mathf.Max(max1, min2);
+        float difference1 = localMax1 - localMin1;
+        float difference2 = localMax2 - localMin2;
+        
+        if (localMin2 >= localMin1 && localMin2 <= localMin1 + difference1)
+        {
+            amount = localMin2 - localMin1;
+            return true;
+        }
+
+        if (localMax2 >= localMin1 && localMax2 <= localMin1 + difference1)
+        {
+            amount = localMax2 - localMin1;
+            return true;
+        }
+
+        if (localMin1 >= localMin2 && localMin1 <= localMin2 + difference2)
+        {
+            amount = localMin1 - localMin2;
+            return true;
+        }
+
+        if (localMax1 >= localMin2 && localMax1 <= localMin2 + difference2)
+        {
+            amount = localMax1 - localMin2;
+            return true;
+        }
+        
+        return false;
+
+        static float GetMinMaxValue(float[] values, bool getMin, float? val)
+        {
+            if (values.Length <= 0) return 0f;
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (getMin)
+                {
+                    if (val == null || values[i] < val) val = values[i];
+                }
+                else
+                {
+                    if (val == null || values[i] >= val) val = values[i];
+                }
+            }
+
+            // ReSharper disable once MergeConditionalExpression
+            return val == null ? 0f : val.Value;
+        }
     }
     
     private static void HandleFlippingMovement(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)

@@ -35,6 +35,12 @@ namespace CustomUtility
             return new Vector2(localRand.RangeFloat(minVal.x, maxVal.x), localRand.RangeFloat(minVal.y, maxVal.y));
         }
 
+        public static void RandomizeVectorRef(this ref Vector2 currentVector, Vector2 minVal, Vector2 maxVal, Random rand = null)
+        {
+            Random localRand = rand ?? new Random();
+            currentVector = new Vector2(localRand.RangeFloat(minVal.x, maxVal.x), localRand.RangeFloat(minVal.y, maxVal.y));
+        }
+
         public static Vector2 RotateAroundPoint(this Vector2 currentVector, Vector2 point, float angle = 0f)
         {
             // row major matrix

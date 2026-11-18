@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using CustomUtility;
-using DefaultNamespace;
 using UnityEngine;
 
 public static class SeperatingAxisTheorem

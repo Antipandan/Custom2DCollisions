@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using DefaultNamespace;
 using JetBrains.Annotations;
 using UnityEngine;
 
@@ -15,6 +14,19 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
     public virtual bool SkipNarrow
     {
         get => false;
+    }
+
+    protected void PerformSAT(CollisionPairs colliders)
+    {
+        SeperatingAxisTheorem.CheckSeparatingAxisTheorem(colliders);
+    }
+
+    protected void PerformSAT(CollisionPairs[] colliders)
+    {
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            SeperatingAxisTheorem.CheckSeparatingAxisTheorem(colliders[i]);
+        }
     }
     
     public virtual void DetectCollisionNarrow([CanBeNull] CollisionPairs[] colliders)

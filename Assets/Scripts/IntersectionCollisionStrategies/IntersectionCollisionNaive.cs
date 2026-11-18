@@ -13,16 +13,13 @@ public sealed class IntersectionCollisionNaive : IntersectionCollisionStrategy
     public override void DetectCollisionNarrow(CollisionPairs[] colliders)
     {
         base.DetectCollisionNarrow(colliders);
-        for (int i = 0; i < colliders!.Length; i++)
-        {
-            SeperatingAxisTheorem.CheckSeparatingAxisTheorem(colliders[i]);
-        }
+        PerformSAT(colliders);
     }
 
     public override void DetectCollisionNarrow(CollisionPairs pair)
     {
         base.DetectCollisionNarrow(pair);
-        SeperatingAxisTheorem.CheckSeparatingAxisTheorem(pair);
+        PerformSAT(pair);
     }
 
     public override bool CheckCollisionBroad(CollisionPairs colliders)

@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using CustomUtility;
-using DefaultNamespace;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
-using Vectors;
 
 public class CollisionDetection : Singleton<CollisionDetection>
 {

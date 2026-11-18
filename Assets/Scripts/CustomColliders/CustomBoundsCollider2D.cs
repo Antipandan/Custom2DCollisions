@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using CustomUtility;
-using DefaultNamespace;
 using UnityEngine;
     public abstract class CustomBoundsCollider2D : MonoBehaviour
     {
@@ -111,6 +110,15 @@ using UnityEngine;
                 result[i] = faceNormals[i] * Matrix2x2.ConstructRotationMatrixDegrees(gameObject.transform.rotation.eulerAngles.z);
             }
             return result;
+        }
+        
+        public virtual void Randomize(System.Random rand)
+        {
+            if (rand == null) return;
+            this.drawAABBOutline = false;
+            Vector2 oldMovementDirection = this.MovementDirection;
+            this.MovementDirection = oldMovementDirection.RandomizeVector(Vector2.one, Vector2.one * 10f);
+            this.spriteMover.magnitude = rand.RangeFloat(1f, 30f);
         }
 
     }

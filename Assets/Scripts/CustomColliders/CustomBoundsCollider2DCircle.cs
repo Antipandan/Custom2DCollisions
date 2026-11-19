@@ -17,7 +17,7 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
     protected override void Awake()
     {
         base.Awake();
-        radius = (aabb.max.x - aabb.min.x) / 2f;
+        radius = aabb.extents.x;
         faceNormals = new[] { Vector2.up };
     }
 
@@ -25,6 +25,7 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
     {
         Vector2 middle = new Vector2(gameObject.transform.position.x, gameObject.transform.position.y);
         float projectedValue = Vector2.Dot(middle, separatingAxis);
+        Debug.Log($"middle: {middle}, projectedValue: {projectedValue}");
         float projectedValueRadiusPositive = projectedValue + radius;
         float projectedValueRadiusNegative = projectedValue - radius;
         float[] values = { projectedValueRadiusNegative, projectedValueRadiusPositive };

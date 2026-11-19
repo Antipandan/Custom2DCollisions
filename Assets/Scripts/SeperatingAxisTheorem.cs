@@ -15,6 +15,7 @@ public static class SeperatingAxisTheorem
 
     public static bool CheckSeparatingAxisTheorem(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
+        Debug.Log($"type1: {collider1.GetType()}, type2: {collider2.GetType()}");
         HashSet<Vector2> seperatingAxis = new HashSet<Vector2>();
         List<Vector2> axis = new List<Vector2>();
         bool collider1Circle = IsCircleSubtype(ref collider1);
@@ -52,7 +53,6 @@ public static class SeperatingAxisTheorem
                 float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
                 if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[1], projectedPoints2[1], out float overlapingAmount))
                 {
-                    Debug.Log($"cirlces are overlapping!");
                     float halfDisplacementAmount = overlapingAmount / 2f;
                     HandleFlippingMovement(circleCollider1, circleCollider2);
                     HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
@@ -71,12 +71,14 @@ public static class SeperatingAxisTheorem
         {
             Vector2 currentSeparatingAxis = axisList[i];
             float[] projectedPoints1 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-            float[] projectedPoints2 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-            if (OverlapsConvex(projectedPoints1, projectedPoints2, out float overlapingAmount))
+            float[] projectedPoints2 = collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
+            if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[^1], projectedPoints2[^1], out float overlapingAmount))
             {
+                Debug.Log($"overlapping on axis: {currentSeparatingAxis}");
                 float halfDisplacementAmount = overlapingAmount / 2f;
                 HandleFlippingMovement(collider1, collider2);
                 HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
+                break;
             }
         }
     }
@@ -109,7 +111,7 @@ public static class SeperatingAxisTheorem
         CustomBoundsCollider2D collider, ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
     {
         Vector2 difference = circleCollider.transform.position - collider.transform.position;
-        Vector2 axis = difference.normalized;
+        Vector2 axis = difference.normalized.Perpendicular();
         TryAddNewAxis(axis, ref seperatingAxis, ref axisList);
     }
 
@@ -148,6 +150,7 @@ public static class SeperatingAxisTheorem
         float localMin2 = Mathf.Min(min2, max2);
         float localMax1 = Mathf.Max(max1, min1);
         float localMax2 = Mathf.Max(max2, min2);
+        Debug.Log($"range 1: {min1} - {max1}, range2: {min2} - {max2}");
         float difference1 = localMax1 - localMin1;
         float difference2 = localMax2 - localMin2;
 
@@ -191,6 +194,7 @@ public static class SeperatingAxisTheorem
         float localMin2 = MathF.Min(min2, max2);
         float localMax1 = Mathf.Max(min1, max1);
         float localMax2 = Mathf.Max(max1, min2);
+        Debug.Log($"range 1: {min1} - {max1}, range2: {min2} - {max2}");
         float difference1 = localMax1 - localMin1;
         float difference2 = localMax2 - localMin2;
         

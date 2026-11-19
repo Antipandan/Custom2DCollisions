@@ -99,7 +99,6 @@ using UnityEngine;
             float radius = shapeBounds.extents.x;
             if (gameObject.transform.position.x + radius >= maxPosition.x)
             {
-                Debug.Log($"here for {gameObject.name} collided with right");
                 float difference = maxPosition.x - radius - kEpsilon;
                 FlipXMovement();
                 gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
@@ -107,7 +106,6 @@ using UnityEngine;
 
             else if (gameObject.transform.position.x - radius <= minPosition.x)
             {
-                Debug.Log($"here for {gameObject.name} collided with left");
                 float difference = minPosition.x + radius + kEpsilon;
                 FlipXMovement();
                 gameObject.transform.position = new Vector2(difference, gameObject.transform.position.y);
@@ -115,7 +113,6 @@ using UnityEngine;
 
             if (gameObject.transform.position.y + radius >= maxPosition.y)
             {
-                Debug.Log($"here for {gameObject.name} collided with top");
 
                 float difference = maxPosition.y - radius - kEpsilon;
                 FlipYMovement();
@@ -124,7 +121,6 @@ using UnityEngine;
 
             else if (gameObject.transform.position.y - radius <= minPosition.y)
             {
-                Debug.Log($"here for {gameObject.name} collided with bottom");
                 float difference = minPosition.y + radius + kEpsilon;
                 FlipYMovement();
                 gameObject.transform.position = new Vector2(gameObject.transform.position.x, difference);

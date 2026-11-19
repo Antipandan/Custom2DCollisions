@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5206116708273679692}
   - component: {fileID: 1205876126595075128}
   - component: {fileID: 7959498895368442994}
-  - component: {fileID: 2010495737778570776}
+  - component: {fileID: 6258451409022335055}
   m_Layer: 0
   m_Name: SquareSprite
   m_TagString: Untagged
@@ -106,10 +106,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpriteMover
   spriteRenderer: {fileID: 1205876126595075128}
-  movementDirection: {x: 3.21, y: 1.58}
+  movementDirection: {x: 1, y: 0}
   magnitude: 1
   rotationSpeed: 1
---- !u!114 &2010495737778570776
+--- !u!114 &6258451409022335055
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -118,9 +118,8 @@ MonoBehaviour:
   m_GameObject: {fileID: 2609111263703828980}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3d0e4961d2be48a8b706e9babd406612, type: 3}
+  m_Script: {fileID: 11500000, guid: 1dd28f83599c4cdcbbeaafad79655962, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DefaultNamespace.CustomBoundsCollider2DCircle
+  m_EditorClassIdentifier: Assembly-CSharp::CustomBoundsCollider2DRectangle
   spriteMover: {fileID: 7959498895368442994}
-  intersectionStrategy: {fileID: 11400000, guid: 516c50854fc7a9f43a0db48edc7107a7, type: 2}
   drawAABBOutline: 0

@@ -11,18 +11,11 @@ using UnityEngine;
         protected const float kEpsilon = 0.0001f;
         protected static BoundsCollider boundsCollider;
         protected Vector2[] faceNormals = new []{Vector2.up};
-        protected Bounds aabb;
         
         public static BoundsCollider BoundsCollider
         {
             get => boundsCollider;
             set => boundsCollider = value;
-        }
-
-        public Bounds AABB
-        {
-            get => aabb;
-            set => aabb = value;
         }
 
         public Vector2[] FaceNormals
@@ -60,7 +53,7 @@ using UnityEngine;
             UpdateFaceNormals();
         }
 
-        protected void OnDrawGizmos()
+        protected virtual void OnDrawGizmos()
         {
             // we cant use aabb here because it loads in awake which isn't initalized in editor edit mode
             if (drawAABBOutline) spriteMover.SpriteBounds.DrawAABBOutlineGizmo2D();
@@ -72,10 +65,6 @@ using UnityEngine;
             if (boundsCollider == null) boundsCollider = FindAnyObjectByType<BoundsCollider>();
             if (boundsCollider == null) Logging.LogRegularStringMessage($"{nameof(boundsCollider)} not found", ErrorSeverity.Warning);
             ReferenceValidator.CheckComponentForNull(ref spriteMover, gameObject, nameof(spriteMover));
-            if (spriteMover != null)
-            {
-                aabb = spriteMover.SpriteBounds;
-            }
         }
 
         public void FlipXMovement()

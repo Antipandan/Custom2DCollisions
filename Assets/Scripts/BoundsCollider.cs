@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System;
 using CustomUtility;
+using Vectors;
 
 public sealed class BoundsCollider : Singleton<BoundsCollider>
 {

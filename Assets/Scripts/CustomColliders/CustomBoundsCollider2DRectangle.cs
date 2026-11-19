@@ -9,15 +9,27 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D
     {
         faceNormals = new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
         base.Awake();
-        extends = aabb.extents;
+        extends = spriteMover.SpriteBounds.extents;
+    }
+
+    protected override void OnDrawGizmos()
+    {
+        base.OnDrawGizmos();
+        Vector3 constSize = Vector3.one * 1 / 100f;
+        Gizmos.color = Color.red;
+        Bounds currentBounds = spriteMover.SpriteBounds;
+        
+        Gizmos.DrawCube(currentBounds.center, constSize);
+        Gizmos.DrawCube(currentBounds.center + new Vector3(-currentBounds.extents.x, 0f),  constSize);
+        Gizmos.DrawCube(currentBounds.center + new Vector3(+currentBounds.extents.x, 0f),  constSize);
+        Gizmos.DrawCube(currentBounds.center + new Vector3(0f, currentBounds.extents.y),  constSize);
+        Gizmos.DrawCube(currentBounds.center + new Vector3(0f, -currentBounds.extents.y),  constSize);
     }
 
     public override float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis)
     {
-        Debug.Log($"from: {gameObject.name}");
         if (RotatedFaceNormals == null) return null;
         Vector3 middle = gameObject.transform.position;
-        Debug.Log($"middle: {middle}");
         float point1 = Vector2.Dot(new Vector2(middle.x - extends.x, middle.y - extends.y), separatingAxis);
         float point2 = Vector2.Dot(new Vector2(middle.x - extends.x, middle.y + extends.y), separatingAxis);
         float point3 = Vector2.Dot(new Vector2(middle.x + extends.x, middle.y + extends.y), separatingAxis);

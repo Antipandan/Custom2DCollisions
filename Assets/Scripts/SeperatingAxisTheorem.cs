@@ -15,7 +15,6 @@ public static class SeperatingAxisTheorem
 
     public static bool CheckSeparatingAxisTheorem(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
-        Debug.Log($"type1: {collider1.GetType()}, type2: {collider2.GetType()}");
         HashSet<Vector2> seperatingAxis = new HashSet<Vector2>();
         List<Vector2> axis = new List<Vector2>();
         bool collider1Circle = IsCircleSubtype(ref collider1);
@@ -67,20 +66,23 @@ public static class SeperatingAxisTheorem
     {
         AddNormalAxis(collider1, ref seperatingAxis, ref axisList);
         AddNormalAxis(collider2, ref seperatingAxis, ref axisList);
+        int overlappingAxis = 0;
         for (int i = 0; i < axisList.Count; i++)
         {
             Vector2 currentSeparatingAxis = axisList[i];
+            using (CollisionDetection.Instance.renderer.Begin())
+            {
+                CollisionDetection.Instance.renderer.Draw(Vector3.zero, currentSeparatingAxis, Color.greenYellow);
+            }
             float[] projectedPoints1 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
             float[] projectedPoints2 = collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
+            Debug.Log($"projecting onto axis: {currentSeparatingAxis}");
             if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[^1], projectedPoints2[^1], out float overlapingAmount))
             {
-                Debug.Log($"overlapping on axis: {currentSeparatingAxis}");
-                float halfDisplacementAmount = overlapingAmount / 2f;
-                HandleFlippingMovement(collider1, collider2);
-                HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
-                break;
+                overlappingAxis++;
             }
         }
+        if (overlappingAxis == axisList.Count) Debug.Log($"collision!");
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -150,7 +152,7 @@ public static class SeperatingAxisTheorem
         float localMin2 = Mathf.Min(min2, max2);
         float localMax1 = Mathf.Max(max1, min1);
         float localMax2 = Mathf.Max(max2, min2);
-        Debug.Log($"range 1: {min1} - {max1}, range2: {min2} - {max2}");
+        Debug.Log($"range: min1 {localMin1} - max1 {localMax1}, min2 {localMin2} - max2 {localMax2}");
         float difference1 = localMax1 - localMin1;
         float difference2 = localMax2 - localMin2;
 

@@ -1,7 +1,8 @@
 ﻿using System;
+using CustomUtility;
 using UnityEngine;
 
-public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D
+public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D, IPoints
 {
     private Vector2 extends;
     
@@ -29,13 +30,30 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D
     public override float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis)
     {
         if (RotatedFaceNormals == null) return null;
-        Vector3 middle = gameObject.transform.position;
-        float point1 = Vector2.Dot(new Vector2(middle.x - extends.x, middle.y - extends.y), separatingAxis);
-        float point2 = Vector2.Dot(new Vector2(middle.x - extends.x, middle.y + extends.y), separatingAxis);
-        float point3 = Vector2.Dot(new Vector2(middle.x + extends.x, middle.y + extends.y), separatingAxis);
-        float point4 = Vector2.Dot(new Vector2(middle.x + extends.x, middle.y - extends.y), separatingAxis);
+        Vector2 middle = gameObject.transform.position;
+        Matrix2x2 rotationMatrix = Matrix2x2.ConstructRotationMatrix(gameObject.transform.localEulerAngles.z * Mathf.Deg2Rad);
+        Vector2 bottomLeftRotated = (Vector2)middle + (new Vector2(-extends.x, -extends.y) * rotationMatrix);
+        Vector2 topLeftRotated = middle + (new Vector2(-extends.x, extends.y) * rotationMatrix);
+        Vector2 topRightRotated = middle + (new Vector2(extends.x, extends.y) * rotationMatrix);
+        Vector2 bottomRightRotated = middle + (new Vector2(extends.x, -extends.y) * rotationMatrix);
+        float point1 = Vector2.Dot(bottomLeftRotated, separatingAxis);
+        float point2 = Vector2.Dot(topLeftRotated, separatingAxis);
+        float point3 = Vector2.Dot(topRightRotated, separatingAxis);
+        float point4 = Vector2.Dot(bottomRightRotated, separatingAxis);
         float[] results = new []{point1, point2, point3, point4};
         Array.Sort(results);
         return results;
+    }
+
+    public Vector2[] GetAllConvexPoints()
+    {
+        Bounds currentBounds = spriteMover.SpriteBounds;
+        Matrix2x2 rotationMatrix =
+            Matrix2x2.ConstructRotationMatrix(gameObject.transform.localEulerAngles.z * Mathf.Deg2Rad);
+        Vector2 bottomLeft = ((new Vector2(-currentBounds.extents.x, -currentBounds.extents.y) + (Vector2)currentBounds.center)) * rotationMatrix;
+        Vector2 topLeft = (new Vector2(-currentBounds.extents.x, currentBounds.extents.y)  + (Vector2)currentBounds.center) * rotationMatrix;
+        Vector2 topRight = (new Vector2(currentBounds.extents.x, currentBounds.extents.y) + (Vector2)currentBounds.center) * rotationMatrix;
+        Vector2 bottomRight = (new Vector2(currentBounds.extents.x, -currentBounds.extents.y) + (Vector2)currentBounds.center) * rotationMatrix;
+        return new []{bottomLeft, topLeft, topRight, bottomRight};
     }
 }

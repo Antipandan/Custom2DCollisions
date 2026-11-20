@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using CustomUtility;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public static class SeperatingAxisTheorem
@@ -29,6 +30,20 @@ public static class SeperatingAxisTheorem
         {
             CustomBoundsCollider2DCircle circleCollider2D = (CustomBoundsCollider2DCircle)collider2;
             HandleCircleSubtype(circleCollider2D, collider1, ref seperatingAxis, ref axis);
+        }
+        
+        if (collider1Circle && !collider2Circle)
+        {
+            IPoints convexShape = collider2 as IPoints;
+            CustomBoundsCollider2DCircle circleCollider = (CustomBoundsCollider2DCircle)collider1;
+            HandleCircleConvexAxis(convexShape, circleCollider, ref seperatingAxis, ref axis);
+        }
+        
+        else if (!collider1Circle && collider2Circle)
+        {
+            IPoints convexShape = collider1 as IPoints;
+            CustomBoundsCollider2DCircle circleCollider2D = (CustomBoundsCollider2DCircle)collider2;
+            HandleCircleConvexAxis(convexShape, circleCollider2D, ref seperatingAxis, ref axis);
         }
 
         if (collider1 is CustomBoundsCollider2DCircle circleCollider1 && collider2 is CustomBoundsCollider2DCircle circleCollider2)
@@ -60,6 +75,31 @@ public static class SeperatingAxisTheorem
             }
         }
     }
+
+    private static void HandleCircleConvexAxis(IPoints convexShape, CustomBoundsCollider2DCircle circleCollider,
+        ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
+    {
+        Vector2[] points = convexShape.GetAllConvexPoints();
+        Vector2 closestConvexPoint = GetPointMinimumDistance(points, circleCollider).normalized.Perpendicular();
+        TryAddNewAxis(closestConvexPoint, ref seperatingAxis, ref axisList);
+        return;
+
+        static Vector2 GetPointMinimumDistance(Vector2[] points, CustomBoundsCollider2DCircle circleCollider)
+        {
+            if (points == null || points.Length == 0) return Vector2.zero;
+            Vector2 startingPoint = circleCollider.transform.position;
+            Vector2 smallestDistance = points[0];
+            for (int i = 0; i <= points.Length - 1; i++)
+            {
+                Vector2 currentPoint = points[i];
+                if (Vector2.Distance(currentPoint, startingPoint) < Vector2.Distance(smallestDistance, startingPoint))
+                {
+                    smallestDistance = currentPoint;
+                }
+            } 
+            return smallestDistance;
+        }
+    }
     
     private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
         ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
@@ -76,11 +116,12 @@ public static class SeperatingAxisTheorem
             }
             float[] projectedPoints1 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
             float[] projectedPoints2 = collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-            Debug.Log($"projecting onto axis: {currentSeparatingAxis}");
             if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[^1], projectedPoints2[^1], out float overlapingAmount))
             {
                 overlappingAxis++;
             }
+            else return;
+            
         }
         if (overlappingAxis == axisList.Count) Debug.Log($"collision!");
     }
@@ -93,12 +134,7 @@ public static class SeperatingAxisTheorem
 
     private static bool IsCircleSubtype(ref CustomBoundsCollider2D collider)
     {
-        if (collider is CustomBoundsCollider2DCircle)
-        {
-            // Debug.Log($"gameObject: {collider.gameObject.name} is a circle collider");
-            return true;
-        }
-        return false;
+        return collider is CustomBoundsCollider2DCircle;
     }
 
     private static void TryAddNewAxis(Vector2 axis, ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
@@ -144,6 +180,14 @@ public static class SeperatingAxisTheorem
         axisList.Add(axis);
     }
 
+    private static void ClearAddAxis(Vector2[] newAxis, ref HashSet<Vector2> separatingAxis, ref List<Vector2> axisList)
+    {
+        separatingAxis.Clear();
+        axisList.Clear();
+        separatingAxis.AddRange(newAxis);
+        axisList.AddRange(newAxis);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool OverlapsCircle(float min1, float min2, float max1, float max2, out float amount)
     {
@@ -152,7 +196,6 @@ public static class SeperatingAxisTheorem
         float localMin2 = Mathf.Min(min2, max2);
         float localMax1 = Mathf.Max(max1, min1);
         float localMax2 = Mathf.Max(max2, min2);
-        Debug.Log($"range: min1 {localMin1} - max1 {localMax1}, min2 {localMin2} - max2 {localMax2}");
         float difference1 = localMax1 - localMin1;
         float difference2 = localMax2 - localMin2;
 

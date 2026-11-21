@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using CustomUtility;
 using UnityEngine;
 
@@ -43,6 +44,21 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D, IPoints
         float[] results = new []{point1, point2, point3, point4};
         Array.Sort(results);
         return results;
+    }
+
+    public override Vector2 GetSupportPoints(Vector2 direction)
+    {
+        Vector2[] vertices = GetAllConvexPoints();
+        Vector2 supportPoints = vertices[0];
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            Vector2 vertex = vertices[i];
+            if (Vector2.Dot(vertex, direction) > Vector2.Dot(supportPoints, direction))
+            {
+                supportPoints = vertex;
+            }
+        }
+        return supportPoints;
     }
 
     public Vector2[] GetAllConvexPoints()

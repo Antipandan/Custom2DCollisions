@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using System;
 using Random = System.Random;
 
 namespace CustomUtility
@@ -55,6 +54,19 @@ namespace CustomUtility
         public static Vector2 Perpendicular(this Vector2 lhs)
         {
             return new Vector2(-lhs.y, lhs.x);
+        }
+
+        /// <summary>
+        /// Creates a new vector that points the direction from specified vector to a different point.
+        /// If point isnt specified the default value (0,0) will be used which makes  it so resulting
+        /// is pointing towards the origin
+        /// </summary>
+        /// <param name="vector">Vector to get the starting direction of</param>
+        /// <param name="point">Vector to where the resulting vector shall point</param>
+        /// <returns>Vector point towards <paramref name="point"/>></returns>
+        public static Vector2 PointTowardsPoint(this Vector2 vector, Vector2 point = default)
+        {
+            return point - vector;
         }
         
     }

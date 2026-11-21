@@ -5,13 +5,13 @@ using CustomUtility;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public static class SeperatingAxisTheorem
+namespace CollisionDetectionAlgorithm
 {
-    private const float collisionTolerance = 0.001f;
-
+    public abstract class SeperatingAxisTheorem : BaseInformation
+{
     public static float CollisionTolerance
     {
-        get => collisionTolerance;
+        get => tolerance;
     }
 
     public static bool CheckSeparatingAxisTheorem(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
@@ -303,4 +303,5 @@ public static class SeperatingAxisTheorem
         collider2.transform.position += (Vector3)collider2.MovementDirection * halfDisplacementAmount;
     }
 
+}
 }

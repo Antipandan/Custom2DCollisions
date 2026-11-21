@@ -2,7 +2,7 @@
 using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 using UnityEngine;
-
+using CollisionDetectionAlgorithm;
 [System.Serializable]
 public abstract class IntersectionCollisionStrategy : ScriptableObject
 {
@@ -27,6 +27,16 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
         {
             SeperatingAxisTheorem.CheckSeparatingAxisTheorem(colliders[i]);
         }
+    }
+
+    protected void PerformGJK(CollisionPairs[] colliders)
+    {
+        
+    }
+
+    protected void PerformGKJ(CollisionPairs colliders)
+    {
+        GillbertJohnsonKeerthi.CheckGillbertJohnsonKeerthi(colliders);
     }
     
     public virtual void DetectCollisionNarrow([CanBeNull] CollisionPairs[] colliders)

@@ -33,6 +33,11 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
         return values;
     }
 
+    public override Vector2 GetSupportPoints(Vector2 direction)
+    {
+        return (Vector2)gameObject.transform.position + radius * direction.normalized;
+    }
+
     protected override void OnDrawGizmos()
     {
         base.OnDrawGizmos();

@@ -31,12 +31,17 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
 
     protected void PerformGJK(CollisionPairs[] colliders)
     {
-        
+        for (int i = 0; i < colliders.Length; i++)
+        {
+            CollisionPairs pair = colliders[i];
+            PerformGJK(pair);
+        }
     }
 
-    protected void PerformGKJ(CollisionPairs colliders)
+    protected void PerformGJK(CollisionPairs colliders)
     {
-        GillbertJohnsonKeerthi.CheckGillbertJohnsonKeerthi(colliders);
+        bool result = GillbertJohnsonKeerthi.CheckGillbertJohnsonKeerthi(colliders);
+        if (result) Debug.Log($"collision!");
     }
     
     public virtual void DetectCollisionNarrow([CanBeNull] CollisionPairs[] colliders)

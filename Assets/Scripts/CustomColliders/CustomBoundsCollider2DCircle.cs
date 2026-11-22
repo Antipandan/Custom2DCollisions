@@ -18,7 +18,6 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
     {
         base.Awake();
         radius = spriteMover.SpriteBounds.extents.x;
-        Debug.Log($"radius: {radius}");
         faceNormals = new[] { Vector2.up };
     }
 

@@ -530,7 +530,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.99258864
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalRotation.x
@@ -542,7 +542,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.12152286
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -554,7 +554,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: -13.96
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6258451409022335055, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: drawAABBOutline
@@ -562,11 +562,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: magnitude
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: rotationSpeed
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -591,11 +591,11 @@ PrefabInstance:
       objectReference: {fileID: -2675244452250869674, guid: 6f6300df960b86444b47200f72900c02, type: 3}
     - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: magnitude
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: rotationSpeed
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: movementDirection.x
@@ -1015,7 +1015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 848fdadc6b894a70acaeb1e2d57bcab2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CollisionDetection
-  collisionStrategy: {fileID: 11400000, guid: f42a66c7f03414342af47143b5279050, type: 2}
+  collisionStrategy: {fileID: 11400000, guid: 19bed587f0ffc1a4dad92044ca63d808, type: 2}
   renderer: {fileID: 2131954729}
 --- !u!114 &2131954729
 MonoBehaviour:

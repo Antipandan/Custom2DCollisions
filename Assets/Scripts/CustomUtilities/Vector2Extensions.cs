@@ -68,6 +68,15 @@ namespace CustomUtility
         {
             return point - vector;
         }
+
+        public static Vector2 TripleCrossProduct(this Vector2 newVector, Vector3 oldVector)
+        {
+            Vector3 difference = oldVector - (Vector3)newVector;
+            Vector3 toOrigin = -oldVector;
+            Vector3 tripleCross = Vector3.Cross(Vector3.Cross(difference, toOrigin), difference);
+            return tripleCross;
+        }
         
+
     }
 }

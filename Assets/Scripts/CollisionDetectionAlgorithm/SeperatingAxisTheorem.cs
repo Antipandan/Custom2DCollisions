@@ -7,13 +7,8 @@ using UnityEngine;
 
 namespace CollisionDetectionAlgorithm
 {
-    public abstract class SeperatingAxisTheorem : BaseInformation
+    public static class SeperatingAxisTheorem
 {
-    public static float CollisionTolerance
-    {
-        get => tolerance;
-    }
-
     public static bool CheckSeparatingAxisTheorem(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
         HashSet<Vector2> seperatingAxis = new HashSet<Vector2>();

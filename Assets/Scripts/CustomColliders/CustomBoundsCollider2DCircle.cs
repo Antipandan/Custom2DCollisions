@@ -32,9 +32,10 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
         return values;
     }
 
-    public override Vector2 GetSupportPoints(Vector2 direction)
+    public override Vector2 GetSupportPoint(Vector2 direction)
     {
-        return (Vector2)gameObject.transform.position + radius * direction.normalized;
+        Vector2 supportPoint = (Vector2)gameObject.transform.position + (radius * direction.normalized);
+        return supportPoint;
     }
 
     protected override void OnDrawGizmos()

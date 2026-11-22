@@ -501,12 +501,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 2868101353237766674, guid: 86c6d09aab6dd8240988d4b2e44ce67d, type: 3}
     - target: {fileID: 1205876126595075128, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1205876126595075128, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_WasSpriteAssigned
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2609111263703828980, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_Name
       value: SquareSprite
+      objectReference: {fileID: 0}
+    - target: {fileID: 2609111263703828980, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalScale.x
@@ -557,7 +565,15 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6258451409022335055, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6258451409022335055, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: drawAABBOutline
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
@@ -1029,8 +1045,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81d27c72da2cd454c973e83cb185a8cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: se.his.vector-renderer::Vectors.VectorRenderer
-  radius: 0.189
-  tipHeight: 0.7
+  radius: 0.09
+  tipHeight: 0.095
   layer: 0
   camera: {fileID: 0}
 --- !u!1660057539 &9223372036854775807

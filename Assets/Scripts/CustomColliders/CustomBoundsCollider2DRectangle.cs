@@ -46,19 +46,21 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D, IPoints
         return results;
     }
 
-    public override Vector2 GetSupportPoints(Vector2 direction)
+    public override Vector2 GetSupportPoint(Vector2 direction)
     {
         Vector2[] vertices = GetAllConvexPoints();
-        Vector2 supportPoints = vertices[0];
+        Vector2 supportPoint = vertices[0];
+        Vector2 normalizedDirection = direction.normalized;
         for (int i = 0; i < vertices.Length; i++)
         {
             Vector2 vertex = vertices[i];
-            if (Vector2.Dot(vertex, direction) > Vector2.Dot(supportPoints, direction))
+            if (Vector2.Dot(vertex, normalizedDirection) > Vector2.Dot(supportPoint, normalizedDirection))
             {
-                supportPoints = vertex;
+                supportPoint = vertex;
             }
         }
-        return supportPoints;
+
+        return supportPoint;
     }
 
     public Vector2[] GetAllConvexPoints()

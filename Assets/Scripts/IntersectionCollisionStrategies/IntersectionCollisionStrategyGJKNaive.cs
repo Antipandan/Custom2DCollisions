@@ -4,7 +4,7 @@
 
 public class IntersectionCollisionStrategyGJKNaive : IntersectionCollisionStrategy
 {
-    public override bool CheckCollisionBroad(CollisionPairs colliders)
+    public override bool CheckCollisionBroad(CollisionPairs pair)
     {
         return true;
     }
@@ -12,5 +12,6 @@ public class IntersectionCollisionStrategyGJKNaive : IntersectionCollisionStrate
     public override void DetectCollisionNarrow(CollisionPairs pair)
     {
         base.DetectCollisionNarrow(pair);
+        PerformGJK(pair);
     }
 }

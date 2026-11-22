@@ -130,7 +130,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     /// </summary>
     /// <param name="direction"></param>
     /// <returns></returns>
-    public abstract Vector2 GetSupportPoints(Vector2 direction);
+    public abstract Vector2 GetSupportPoint(Vector2 direction);
 
     private Vector2[] UpdateFaceNormals()
     {

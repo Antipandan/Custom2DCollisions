@@ -3,45 +3,63 @@ using UnityEngine;
 
 namespace CollisionDetectionAlgorithm
 {
-    public struct Simplex
+    public class Simplex
     {
-        private readonly Vector2?[] points;
-        private int count;
-        public Simplex(int size_t = 3)
+        private Vector2 _p0;
+        private Vector2 _p1;
+        private Vector2 _p2;
+
+        public int Count { get; private set; }
+
+        public Vector2 this[int index] => index switch
         {
-            points = new Vector2?[size_t];
-            count = 0;
-        }
-        
-        // This makes things way more simple
-        public int Count
+            0 when Count > 0 => _p0,
+            1 when Count > 1 => _p1,
+            2 when Count > 2 => _p2,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+
+        // Append the newest point.
+        public void Add(Vector2 point)
         {
-            get => count;
-            set => count = Mathf.Max(value, 0);
+            if (Count >= 3)
+                throw new InvalidOperationException("A 2D simplex can hold at most 3 points.");
+
+            switch (Count)
+            {
+                case 0: _p0 = point; break;
+                case 1: _p1 = point; break;
+                case 2: _p2 = point; break;
+            }
+
+            Count++;
         }
 
-        public Vector2 this[int index]
+        // Keep only the newest point.
+        public void KeepNewest()
         {
-            get
-            {
-                if (index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
-                return points[index] == null ? Vector2.zero : points[index].Value;  
-            }
-            set
-            {
-                if (index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
-                points[index] = value;
-            }
+            if (Count == 0)
+                throw new InvalidOperationException("The simplex is empty.");
+
+            Vector2 newest = this[Count - 1];
+            _p0 = newest;
+            Count = 1;
         }
-        
-        public void RemoveAt(int index)
+
+        // Keep the two newest points, in their original order.
+        public void KeepNewestTwo()
         {
-            if (index < 0 || index >= count) throw new ArgumentOutOfRangeException(nameof(index));
-            points[index] = null;
-            for (int i = points.Length - 1 - index; i > 0; i--)
-            {
-                points[i] = points[i + 1];
-            }
+            if (Count < 2)
+                throw new InvalidOperationException("The simplex has fewer than 2 points.");
+
+            Vector2 secondNewest = this[Count - 2];
+            Vector2 newest = this[Count - 1];
+
+            _p0 = secondNewest;
+            _p1 = newest;
+            Count = 2;
         }
+
+        public void Clear() => Count = 0;
     }
 }

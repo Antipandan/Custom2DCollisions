@@ -1,28 +1,37 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 using CustomUtility;
+using Vectors;
 
 namespace CollisionDetectionAlgorithm
 {
     public static class GillbertJohnsonKeerthi
     {
+        private const int maxIterations = 100;
+        private static int maxNrIterations = 0;
         public static bool CheckGillbertJohnsonKeerthi(CollisionPairs colliders)
         {
-            Simplex points = new Simplex(3);
-            Vector2 supportPoint = GetMaxMinkowskiPoint(colliders, Vector2.up);
-            points[points.Count++] = supportPoint;
+            maxNrIterations = 0;
+            Simplex points = new Simplex();
+            Vector2 supportPoint = GetMaxMinkowskiPoint(colliders, new Vector2(-1, -1));
+            points.Add(supportPoint);
             Vector2 searchDirection = supportPoint.PointTowardsPoint(Vector2.zero);
-            while (true)
+            while (maxNrIterations < maxIterations)
             {
                 supportPoint = GetMaxMinkowskiPoint(colliders, searchDirection);
                 if (!IsEligablePoint(supportPoint, searchDirection)) return false;
-                // C trick som jag testade i C#
-                points[points.Count++] = supportPoint;
+                points.Add(supportPoint);
+                // Debug.Log($"supportPoints: {points[0]}, {points[1]}");
                 if (CalculateNextPoint(ref points, ref searchDirection))
                 {
+                    Debug.Log($"collisions!");
+                    Debug.Log($"iterations: {maxNrIterations}");
                     return true;
                 }
+                maxNrIterations++;
             }
+
+            Debug.Log($"no collision!");
             return false;
         }
 
@@ -33,7 +42,7 @@ namespace CollisionDetectionAlgorithm
 
         private static Vector2 GetMaxMinkowskiPoint(CollisionPairs colliders, Vector2 direction)
         {
-            return colliders.Collider1.GetSupportPoints(direction) - colliders.Collider2.GetSupportPoints(-direction);
+            return colliders.Collider1.GetSupportPoint(direction) - colliders.Collider2.GetSupportPoint(-direction);
         }
 
         private static bool CalculateNextPoint(ref Simplex points, ref Vector2 searchDirection)
@@ -43,7 +52,12 @@ namespace CollisionDetectionAlgorithm
             {
                 return HandleLine(ref points, ref searchDirection);
             }
-            return points.Count == 3 && HandleTriangle(ref points, ref searchDirection);
+            if (points.Count == 3)
+            {
+                return HandleTriangle(ref points, ref searchDirection);
+            }
+
+            return false;
         }
 
         private static bool HandleLine(ref Simplex points, ref Vector2 searchDirection)
@@ -58,25 +72,32 @@ namespace CollisionDetectionAlgorithm
 
         private static bool HandleTriangle(ref Simplex points, ref Vector2 searchDirection)
         {
-            Vector2 oldPoint = points[0];
-            Vector2 middlePoint = points[1];
-            Vector2 newPoint = points[2];
-            Vector2 directionToOrigin = newPoint.PointTowardsPoint(Vector2.zero);
+            Vector2 c = points[0];
+            Vector2 b = points[1];
+            Vector2 a = points[2];
+            // Debug.Log($"points: {points[0]}, {points[1]}, {points[2]}");
 
-            Vector2 perpendicular1 = newPoint.TripleCrossProduct(middlePoint);
-            Vector2 perpendicular2 = newPoint.TripleCrossProduct(oldPoint);
+            Vector2 AB = b - a;
+            Vector2 AC = c - a;
+            Vector2 AO = -a;
 
-            if (Vector2.Dot(perpendicular1, directionToOrigin) > 0)
+            Vector2 perpAB = Vector3.Cross(Vector3.Cross(AC, AB), AB);
+            Vector2 perpAC = Vector3.Cross(Vector3.Cross(AB, AC), AC);
+
+            // Debug.Log($"perpAB: {perpAB.normalized}, Ao: {AO.normalized}");
+            if (Vector2.Dot(perpAB.normalized, AO.normalized) > 0)
             {
-                points.RemoveAt(2);
-                searchDirection = perpendicular1;
+                points.KeepNewestTwo();
+                searchDirection = perpAB;
                 return false;
             }
+            
+            // Debug.Log($"perpAC: {perpAC}, Ao: {AO}");
 
-            if (Vector2.Dot(perpendicular2, directionToOrigin) > 0)
+            if (Vector2.Dot(perpAC, AO) > 0)
             {
-                points.RemoveAt(1);
-                searchDirection = perpendicular2;
+                points.KeepNewestTwo();
+                searchDirection = perpAC;
                 return false;
             }
 

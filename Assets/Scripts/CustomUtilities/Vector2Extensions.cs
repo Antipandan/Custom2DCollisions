@@ -76,6 +76,11 @@ namespace CustomUtility
             Vector3 tripleCross = Vector3.Cross(Vector3.Cross(difference, toOrigin), difference);
             return tripleCross;
         }
+
+        public static Vector2 TripleCrossProduct(this Vector2 v1, Vector2 v2, Vector2 v3)
+        {
+            return Vector3.Cross(Vector3.Cross(v1, v2), v3);
+        }
         
 
     }

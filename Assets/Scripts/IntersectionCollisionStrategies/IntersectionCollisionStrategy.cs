@@ -40,8 +40,11 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
 
     protected void PerformGJK(CollisionPairs colliders)
     {
-        bool result = GillbertJohnsonKeerthi.CheckGillbertJohnsonKeerthi(colliders);
-        if (result) Debug.Log($"collision!");
+        bool result = GillbertJohnsonKeerthi.CheckGillbertJohnsonKeerthi(colliders, out Simplex triangle);
+        if (result)
+        {
+            ExpandingPolytopeAlgorithm.EPA(triangle, colliders);
+        }
     }
     
     public virtual void DetectCollisionNarrow([CanBeNull] CollisionPairs[] colliders)

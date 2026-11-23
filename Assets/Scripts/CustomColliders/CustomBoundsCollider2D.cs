@@ -79,6 +79,38 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
         spriteMover.MovementDirection = new Vector2(oldDirection.x, oldDirection.y * -1);
     }
 
+    public static void CollisionResponse(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
+    {
+        Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
+        if ((Vector2.Dot(collider1.MovementDirection * collider1.spriteMover.magnitude, collider2.MovementDirection * collider2.spriteMover.magnitude) > 0))
+        {
+            if (collider1.spriteMover.magnitude >= collider2.spriteMover.magnitude) collider1.FlipMovement();
+            else collider2.FlipMovement();  
+        }
+        else
+        {
+            Debug.Log($"opposite movement directions!");
+            collider1.FlipMovement();
+            collider2.FlipMovement();
+        }
+
+        
+    }
+    
+    public void FlipMovementRelative(CustomBoundsCollider2D other)
+    {
+        int sign = (((int)Mathf.Sign(spriteMover.magnitude) * (int)Mathf.Sign(other.spriteMover.magnitude) >> 31) & 0b1) == 1 ? 1 : -1;
+        Vector2 currentDirection = spriteMover.MovementDirection;
+        Vector2 direction = -(gameObject.transform.position - other.transform.position);
+        direction = direction.normalized;
+        spriteMover.MovementDirection = -(Vector2.Dot(direction, currentDirection) * currentDirection) * sign;
+    }
+
+    public void FlipMovement()
+    {
+        spriteMover.MovementDirection *= -1;
+    }
+
     protected virtual void CheckCollisionBounds()
     {
         // spaghetti but computer like I think!

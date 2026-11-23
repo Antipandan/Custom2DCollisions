@@ -526,11 +526,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 1.273
+      value: 1.007
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -2.449
+      value: -2.412
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.z
@@ -570,7 +570,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6258451409022335055, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: drawAABBOutline
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_Enabled

@@ -7,11 +7,10 @@ namespace CollisionDetectionAlgorithm
 {
     public static class GillbertJohnsonKeerthi
     {
-        private const int maxIterations = 100;
-        private static int maxNrIterations = 0;
-        public static bool CheckGillbertJohnsonKeerthi(CollisionPairs colliders)
+        public const int maxIterations = 100;
+        public static bool CheckGillbertJohnsonKeerthi(CollisionPairs colliders, out Simplex containingPoints)
         {
-            maxNrIterations = 0;
+            int maxNrIterations = 0;
             Simplex points = new Simplex();
             Vector2 supportPoint = GetMaxMinkowskiPoint(colliders, new Vector2(-1, -1));
             points.Add(supportPoint);
@@ -19,45 +18,50 @@ namespace CollisionDetectionAlgorithm
             while (maxNrIterations < maxIterations)
             {
                 supportPoint = GetMaxMinkowskiPoint(colliders, searchDirection);
-                if (!IsEligablePoint(supportPoint, searchDirection)) return false;
+                containingPoints = points;
+                if (!IsEligiblePoint(supportPoint, searchDirection)) return false;
                 points.Add(supportPoint);
                 // Debug.Log($"supportPoints: {points[0]}, {points[1]}");
                 if (CalculateNextPoint(ref points, ref searchDirection))
                 {
-                    Debug.Log($"collisions!");
-                    Debug.Log($"iterations: {maxNrIterations}");
                     return true;
                 }
                 maxNrIterations++;
             }
 
-            Debug.Log($"no collision!");
+            containingPoints = points;
             return false;
         }
 
-        private static bool IsEligablePoint(Vector2 pointToOrigin, Vector2 searchDirection)
+        private static bool IsEligiblePoint(Vector2 pointToOrigin, Vector2 searchDirection)
         {
             return Vector2.Dot(pointToOrigin, searchDirection) >= 0;
         }
 
-        private static Vector2 GetMaxMinkowskiPoint(CollisionPairs colliders, Vector2 direction)
+        public static Vector2 GetMaxMinkowskiPoint(CollisionPairs colliders, Vector2 direction)
         {
-            return colliders.Collider1.GetSupportPoint(direction) - colliders.Collider2.GetSupportPoint(-direction);
+            return GetMaxMinkowskiPoint(colliders.Collider1,  colliders.Collider2, direction);
+        }
+
+        public static Vector2 GetMaxMinkowskiPoint(CustomBoundsCollider2D collider1,
+            CustomBoundsCollider2D collider2, Vector2 direction)
+        {
+            return collider1.GetSupportPoint(direction) - collider2.GetSupportPoint(-direction);
         }
 
         private static bool CalculateNextPoint(ref Simplex points, ref Vector2 searchDirection)
         {
-            if (points.Count <= 1) return false;
-            if (points.Count == 2)
+            switch (points.Count)
             {
-                return HandleLine(ref points, ref searchDirection);
+                case 1:
+                    return false;
+                case 2:
+                    return HandleLine(ref points, ref searchDirection);
+                case 3:
+                    return HandleTriangle(ref points, ref searchDirection);
+                default:
+                    return false;
             }
-            if (points.Count == 3)
-            {
-                return HandleTriangle(ref points, ref searchDirection);
-            }
-
-            return false;
         }
 
         private static bool HandleLine(ref Simplex points, ref Vector2 searchDirection)

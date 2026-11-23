@@ -11,6 +11,11 @@ namespace CollisionDetectionAlgorithm
 
         public int Count { get; private set; }
 
+        public Vector2[] Points
+        {
+            get => new []{_p0, _p1, _p2};
+        }
+
         public Vector2 this[int index] => index switch
         {
             0 when Count > 0 => _p0,

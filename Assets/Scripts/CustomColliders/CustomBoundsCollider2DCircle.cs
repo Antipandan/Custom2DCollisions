@@ -33,16 +33,19 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
         return values;
     }
 
+    public override void ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis, out float min, out float max)
+    {
+        Vector2 middle = new Vector2(gameObject.transform.position.x, gameObject.transform.position.y);
+        float projectedValue = Vector2.Dot(separatingAxis, middle);
+        min = projectedValue - radius;
+        max = projectedValue + radius;
+    }
+
+
     public override Vector2 GetSupportPoint(Vector2 direction)
     {
         Vector2 supportPoint = (Vector2)gameObject.transform.position + (radius * direction.normalized);
         return supportPoint;
-    }
-
-    protected override void OnDrawGizmos()
-    {
-        base.OnDrawGizmos();
-        Gizmos.DrawCube(new Vector3(spriteMover.SpriteBounds.center.x + spriteMover.SpriteBounds.extents.x, spriteMover.SpriteBounds.center.y), Vector3.one / 100f);
     }
 
     public static CustomBoundsCollider2DCircle CreateCircleCollider2D(Vector2 spawnPosition, float radius,

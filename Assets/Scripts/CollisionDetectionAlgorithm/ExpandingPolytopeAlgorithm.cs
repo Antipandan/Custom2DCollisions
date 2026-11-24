@@ -17,8 +17,10 @@ namespace CollisionDetectionAlgorithm
         {
             float halfDepth = depth / 2f;
             CustomBoundsCollider2D.CollisionResponse(collider1, collider2);
-            collider1.transform.position += (Vector3)collider1.SpriteMover.MovementDirection * halfDepth;
-            collider2.transform.position += (Vector3)collider2.SpriteMover.MovementDirection * halfDepth;
+            Vector3 collider1MovementDirection = direction + direction * StaticCollisionData.Epsilon;
+            Vector3 collider2MovementDirection = -(direction + direction * StaticCollisionData.Epsilon);
+            collider1.transform.position += collider1MovementDirection * halfDepth;
+            collider2.transform.position += collider2MovementDirection * halfDepth;
         }
 
         internal static void EPA(Simplex triangle, CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)

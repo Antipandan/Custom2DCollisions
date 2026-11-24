@@ -55,18 +55,24 @@ namespace CollisionDetectionAlgorithm
         static void CircleCircle(CustomBoundsCollider2DCircle circleCollider1,
             CustomBoundsCollider2DCircle circleCollider2, ref List<Vector2> axisList)
         {
+            int overlapingAxis = 0;
+            float overlapingAmount = 0f;
             for (int i = 0; i < axisList.Count; i++)
             {
                 Vector2 currentSeparatingAxis = axisList[i];
-                float[] projectedPoints1 = circleCollider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-                float[] projectedPoints2 = circleCollider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-                if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[1], projectedPoints2[1], out float overlapingAmount))
+                circleCollider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min1, out float max1);
+                circleCollider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min2, out float max2);
+                if (Overlaps(min1, min2, max1, max2, out overlapingAmount))
                 {
-                    float halfDisplacementAmount = overlapingAmount / 2f;
-                    HandleFlippingMovement(circleCollider1, circleCollider2);
-                    HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
-                    break;
+                    overlapingAxis++;
                 }
+            }
+
+            if (overlapingAxis == axisList.Count)
+            {
+                float halfDisplacementAmount = overlapingAmount / 2f;
+                HandleFlippingMovement(circleCollider1, circleCollider2);
+                HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
             }
         }
     }
@@ -99,26 +105,28 @@ namespace CollisionDetectionAlgorithm
     private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
         ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
     {
+        float overlapingAmount = 0f;
         AddNormalAxis(collider1, ref seperatingAxis, ref axisList);
         AddNormalAxis(collider2, ref seperatingAxis, ref axisList);
         int overlappingAxis = 0;
+        // Debug.Log($"count: {axisList.Count}");
         for (int i = 0; i < axisList.Count; i++)
         {
             Vector2 currentSeparatingAxis = axisList[i];
-            using (CollisionDetection.Instance.renderer.Begin())
-            {
-                CollisionDetection.Instance.renderer.Draw(Vector3.zero, currentSeparatingAxis, Color.greenYellow);
-            }
-            float[] projectedPoints1 = collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-            float[] projectedPoints2 = collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis);
-            if (OverlapsCircle(projectedPoints1[0], projectedPoints2[0], projectedPoints1[^1], projectedPoints2[^1], out float overlapingAmount))
-            {
-                overlappingAxis++;
-            }
-            else return;
-            
+            // Debug.Log($"currentSeparating axis: {currentSeparatingAxis}");
+            collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min1, out float max1);
+            collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min2, out float max2);
+            if (!Overlaps(min1, min2, max1, max2, out overlapingAmount)) continue;
+            overlappingAxis++;
         }
-        if (overlappingAxis == axisList.Count) Debug.Log($"collision!");
+
+        if (overlappingAxis == axisList.Count)
+        {
+            Debug.Log($"collision!");
+            float halfDisplacementAmount = overlapingAmount / 2f;
+            HandleFlippingMovement(collider1, collider2);
+            HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
+        };
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -144,7 +152,7 @@ namespace CollisionDetectionAlgorithm
         CustomBoundsCollider2D collider, ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
     {
         Vector2 difference = circleCollider.transform.position - collider.transform.position;
-        Vector2 axis = difference.normalized.Perpendicular();
+        Vector2 axis = difference.normalized;
         TryAddNewAxis(axis, ref seperatingAxis, ref axisList);
     }
 
@@ -184,13 +192,14 @@ namespace CollisionDetectionAlgorithm
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool OverlapsCircle(float min1, float min2, float max1, float max2, out float amount)
+    private static bool Overlaps(float min1, float min2, float max1, float max2, out float amount)
     {
         // holy spaghetti in esscence checks if a range of numbers is inside another range of numbers e.g is the numbers 1-2 inside 1.5 and 3? 
         float localMin1 = MathF.Min(min1, max1);
         float localMin2 = Mathf.Min(min2, max2);
         float localMax1 = Mathf.Max(max1, min1);
         float localMax2 = Mathf.Max(max2, min2);
+        // Debug.Log($"Ranges: min 1 - max1 : {min1} - {max1}, min2 - max2 : {min2} - {max2}");
         float difference1 = localMax1 - localMin1;
         float difference2 = localMax2 - localMin2;
 
@@ -223,66 +232,19 @@ namespace CollisionDetectionAlgorithm
         
     }
 
-    private static bool OverlapsConvex(float[] values1, float[] values2, out float amount)
+    private static bool OverlapsBetter(float min1, float min2, float max1, float max2, out float amount)
     {
-        amount = 0f;
-
-        float min1 = GetMinMaxValue(values1, true, null); float min2 = GetMinMaxValue(values2, true, null);
-        float max1 = GetMinMaxValue(values1, false, null); float max2 = GetMinMaxValue(values2, false, null);
-        
-        float localMin1 = MathF.Min(min1, max1);
-        float localMin2 = MathF.Min(min2, max2);
-        float localMax1 = Mathf.Max(min1, max1);
-        float localMax2 = Mathf.Max(max1, min2);
-        Debug.Log($"range 1: {min1} - {max1}, range2: {min2} - {max2}");
-        float difference1 = localMax1 - localMin1;
-        float difference2 = localMax2 - localMin2;
-        
-        if (localMin2 >= localMin1 && localMin2 <= localMin1 + difference1)
+        if (max1 < min2 || min1 < max2)
         {
-            amount = localMin2 - localMin1;
-            return true;
-        }
-
-        if (localMax2 >= localMin1 && localMax2 <= localMin1 + difference1)
-        {
-            amount = localMax2 - localMin1;
-            return true;
-        }
-
-        if (localMin1 >= localMin2 && localMin1 <= localMin2 + difference2)
-        {
-            amount = localMin1 - localMin2;
-            return true;
-        }
-
-        if (localMax1 >= localMin2 && localMax1 <= localMin2 + difference2)
-        {
-            amount = localMax1 - localMin2;
-            return true;
+            amount = 0;
+            return false;
         }
         
-        return false;
-
-        static float GetMinMaxValue(float[] values, bool getMin, float? val)
-        {
-            if (values.Length <= 0) return 0f;
-            for (int i = 0; i < values.Length; i++)
-            {
-                if (getMin)
-                {
-                    if (val == null || values[i] < val) val = values[i];
-                }
-                else
-                {
-                    if (val == null || values[i] >= val) val = values[i];
-                }
-            }
-
-            // ReSharper disable once MergeConditionalExpression
-            return val == null ? 0f : val.Value;
-        }
+        float overlap = Mathf.Min(max1, max2) - Mathf.Max(min1, min2);
+        amount = overlap;
+        return true;
     }
+    
     
     private static void HandleFlippingMovement(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {

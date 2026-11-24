@@ -12,20 +12,7 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D, IPoints
         faceNormals = new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
         base.Awake();
         extends = spriteMover.SpriteBounds.extents;
-    }
-
-    protected override void OnDrawGizmos()
-    {
-        base.OnDrawGizmos();
-        Vector3 constSize = Vector3.one * 1 / 100f;
-        Gizmos.color = Color.red;
-        Bounds currentBounds = spriteMover.SpriteBounds;
-        
-        Gizmos.DrawCube(currentBounds.center, constSize);
-        Gizmos.DrawCube(currentBounds.center + new Vector3(-currentBounds.extents.x, 0f),  constSize);
-        Gizmos.DrawCube(currentBounds.center + new Vector3(+currentBounds.extents.x, 0f),  constSize);
-        Gizmos.DrawCube(currentBounds.center + new Vector3(0f, currentBounds.extents.y),  constSize);
-        Gizmos.DrawCube(currentBounds.center + new Vector3(0f, -currentBounds.extents.y),  constSize);
+        Debug.Log($"rectangle bounds: {extends}");
     }
 
     public override float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis)
@@ -41,9 +28,17 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D, IPoints
         float point2 = Vector2.Dot(topLeftRotated, separatingAxis);
         float point3 = Vector2.Dot(topRightRotated, separatingAxis);
         float point4 = Vector2.Dot(bottomRightRotated, separatingAxis);
-        float[] results = new []{point1, point2, point3, point4};
+        float[] results = {point1, point2, point3, point4};
         Array.Sort(results);
         return results;
+    }
+
+    public override void ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis, out float min, out float max)
+    {
+        min = 0; max = 0;
+        float[] values = ProjectPointsOntoSeparatingAxis(separatingAxis);
+        min = values[0];
+        max = values[^1];
     }
 
     public override Vector2 GetSupportPoint(Vector2 direction)

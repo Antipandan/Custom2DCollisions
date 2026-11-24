@@ -156,6 +156,8 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     /// </summary>
     /// <param name="separatingAxis">Seperating axis where points will be projected onto</param>
     public abstract float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis);
+    
+    public abstract void ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis, out float min, out float max);
 
     /// <summary>
     /// To be used when calculating collision detection with GJK.

@@ -13,8 +13,6 @@ public class ColliderSpawner : MonoBehaviour
     [Tooltip("Delay in milliseconds (ms)")] private float spawnDelay = 100f;
     [SerializeField] [Range(0, ushort.MaxValue)] private ushort nrSpawned = 1; 
     [SerializeField] private CustomBoundsCollider2D[] collidersToSpawn;
-    [SerializeField] [Range(0, int.MaxValue)]
-    private static List<Type> availableTypes = new List<Type>();
     private int stateNumber = 0;
     private Random rand;
 

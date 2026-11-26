@@ -70,17 +70,50 @@ namespace CollisionDetectionAlgorithm
 
             if (overlapingAxis == axisList.Count)
             {
+                Debug.Log($"collision between two circles!");
                 float halfDisplacementAmount = overlapingAmount / 2f;
-                HandleFlippingMovement(circleCollider1, circleCollider2);
+                CustomBoundsCollider2D.CollisionResponse(circleCollider1, circleCollider2);
                 HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
             }
         }
+    }
+    
+    private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
+        ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
+    {
+        float overlapingAmount = 0f;
+        AddNormalAxis(collider1, ref seperatingAxis, ref axisList);
+        AddNormalAxis(collider2, ref seperatingAxis, ref axisList);
+        int overlappingAxis = 0;
+        // Debug.Log($"count: {axisList.Count}");
+        for (int i = 0; i < axisList.Count; i++)
+        {
+            Vector2 currentSeparatingAxis = axisList[i];
+            // Debug.Log($"currentSeparating axis: {currentSeparatingAxis}");
+            collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min1, out float max1);
+            collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min2, out float max2);
+            if (Overlaps(min1, min2, max1, max2, out overlapingAmount))
+            {
+                Debug.Log($"overlapped on axis: {currentSeparatingAxis}");
+                Debug.Log($"collider1 : {collider1.name} mapped Values: {min1}, {max1}");
+                Debug.Log($"collider2 : {collider2.name} mapped Values: {min2}, {max2}");
+                overlappingAxis++;
+            }
+        }
+
+        if (overlappingAxis == axisList.Count)
+        {
+            Debug.Log($"collision!");
+            float halfDisplacementAmount = overlapingAmount;
+            // CustomBoundsCollider2D.CollisionResponse(collider1, collider2);
+            // HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
+        };
     }
 
     private static void HandleCircleConvexAxis(IPoints convexShape, CustomBoundsCollider2DCircle circleCollider,
         ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
     {
-        Vector2[] points = convexShape.GetAllConvexPoints();
+        Vector2[] points = convexShape.GetAllConvexPoints(convexShape.Transform.position);
         Vector2 closestConvexPoint = GetPointMinimumDistance(points, circleCollider).normalized.Perpendicular();
         TryAddNewAxis(closestConvexPoint, ref seperatingAxis, ref axisList);
         return;
@@ -102,32 +135,7 @@ namespace CollisionDetectionAlgorithm
         }
     }
     
-    private static void HandleGeneralConvexShape(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
-        ref HashSet<Vector2> seperatingAxis, ref List<Vector2> axisList)
-    {
-        float overlapingAmount = 0f;
-        AddNormalAxis(collider1, ref seperatingAxis, ref axisList);
-        AddNormalAxis(collider2, ref seperatingAxis, ref axisList);
-        int overlappingAxis = 0;
-        // Debug.Log($"count: {axisList.Count}");
-        for (int i = 0; i < axisList.Count; i++)
-        {
-            Vector2 currentSeparatingAxis = axisList[i];
-            // Debug.Log($"currentSeparating axis: {currentSeparatingAxis}");
-            collider1.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min1, out float max1);
-            collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min2, out float max2);
-            if (!Overlaps(min1, min2, max1, max2, out overlapingAmount)) continue;
-            overlappingAxis++;
-        }
 
-        if (overlappingAxis == axisList.Count)
-        {
-            Debug.Log($"collision!");
-            float halfDisplacementAmount = overlapingAmount / 2f;
-            HandleFlippingMovement(collider1, collider2);
-            HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
-        };
-    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool CheckSeparatingAxisTheorem(CollisionPairs pair1)
@@ -254,10 +262,17 @@ namespace CollisionDetectionAlgorithm
         collider2.MovementDirection = difference2;
     }
 
+    private static void HandleFlippingMovement(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
+        Vector2 direction)
+    {
+        collider1.MovementDirection = direction;
+        collider2.MovementDirection = -direction;
+    }
+
     private static void HandleDisplacingColliders(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2, float halfDisplacementAmount)
     {
-        collider1.transform.position += (Vector3)collider1.MovementDirection * halfDisplacementAmount;
-        collider2.transform.position += (Vector3)collider2.MovementDirection * halfDisplacementAmount;
+        collider1.transform.position += (Vector3)collider1.MovementDirection * ((halfDisplacementAmount + StaticCollisionData.Epsilon) * Mathf.Sign(collider1.SpriteMover.magnitude));
+        collider2.transform.position += (Vector3)collider2.MovementDirection * ((halfDisplacementAmount + StaticCollisionData.Epsilon) * Mathf.Sign(collider2.SpriteMover.magnitude));
     }
 
 }

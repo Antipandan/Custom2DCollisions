@@ -16,11 +16,11 @@ namespace CollisionDetectionAlgorithm
         internal static void MoveShapes(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2, float depth, Vector2 direction)
         {
             float halfDepth = depth / 2f;
-            CustomBoundsCollider2D.CollisionResponse(collider1, collider2);
-            Vector3 collider1MovementDirection = direction + direction * StaticCollisionData.Epsilon;
-            Vector3 collider2MovementDirection = -(direction + direction * StaticCollisionData.Epsilon);
-            collider1.transform.position += collider1MovementDirection * halfDepth;
-            collider2.transform.position += collider2MovementDirection * halfDepth;
+            collider1.FlipMovement();
+            collider2.FlipMovement();
+            // CustomBoundsCollider2D.CollisionResponse(collider1, collider2, direction);
+            collider1.transform.position += (Vector3)collider1.SpriteMover.MovementDirection * (halfDepth + StaticCollisionData.Epsilon);
+            collider2.transform.position += (Vector3)collider2.SpriteMover.MovementDirection * (halfDepth + StaticCollisionData.Epsilon);
         }
 
         internal static void EPA(Simplex triangle, CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
@@ -32,12 +32,12 @@ namespace CollisionDetectionAlgorithm
                 CollisionData closestEdgeNormal = FindClosestEdge(vertices);
                 Vector2 newSupportPoint = GillbertJohnsonKeerthi.GetMaxMinkowskiPoint(collider1, collider2, closestEdgeNormal.minNormal);
                 float distance = Vector2.Dot(newSupportPoint, closestEdgeNormal.minNormal);
-                MoveShapes(collider1, collider2, distance, closestEdgeNormal.minNormal);
-                return;
-                if (Mathf.Abs(-distance + closestEdgeNormal.minDistance) < StaticCollisionData.Epsilon)
+                Debug.Log($"difference: {distance - closestEdgeNormal.minDistance}");
+                if (distance - closestEdgeNormal.minDistance <= StaticCollisionData.Epsilon * 10)
                 {
-
-                } 
+                    MoveShapes(collider1, collider2, distance, closestEdgeNormal.minNormal);
+                    return;
+                }
                 vertices.Insert(closestEdgeNormal.minIndex,  closestEdgeNormal.minNormal);
                 nrIterations++;
             }
@@ -58,6 +58,11 @@ namespace CollisionDetectionAlgorithm
 
                 Vector2 edgeNormal = difference.TripleCrossProduct(toOrigin, difference).normalized;
                 float currentDistance = Vector2.Dot(point1, edgeNormal);
+                if (currentDistance < 0)
+                {
+                    currentDistance *= -1;
+                    edgeNormal *= -1;
+                }
                 if (currentDistance < distance)
                 {
                     collisionData = new CollisionData
@@ -78,13 +83,5 @@ namespace CollisionDetectionAlgorithm
         public int minIndex;
         public float minDistance;
         public Vector2 minNormal;
-
-        private CollisionData(int minIndex, float minDistance, Vector2 minNormal)
-        {
-            this.minIndex = minIndex;
-            this.minDistance = minDistance;
-            this.minNormal = minNormal;
-        }
-        
     }
 }

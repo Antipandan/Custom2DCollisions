@@ -11,6 +11,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     protected const float kEpsilon = 0.0001f;
     protected static BoundsCollider boundsCollider;
     protected Vector2[] faceNormals = new []{Vector2.up};
+    protected Vector2 OBBExtents;
     
     public static BoundsCollider BoundsCollider
     {
@@ -44,6 +45,10 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     {
         CheckReferences();
         UpdateFaceNormals();
+        Quaternion oldRotation = gameObject.transform.rotation;
+        gameObject.transform.rotation = Quaternion.identity;
+        OBBExtents = spriteMover.SpriteBounds.extents;
+        gameObject.transform.rotation = oldRotation;
     }
     
 
@@ -93,8 +98,23 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
             collider1.FlipMovement();
             collider2.FlipMovement();
         }
+    }
 
-        
+    public static void CollisionResponse(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
+        Vector2 direction)
+    {
+        Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
+        if ((Vector2.Dot(collider1.MovementDirection * collider1.spriteMover.magnitude, collider2.MovementDirection * collider2.spriteMover.magnitude) > 0))
+        {
+            if (collider1.spriteMover.magnitude >= collider2.spriteMover.magnitude) collider1.MovementDirection = direction;
+            else collider2.MovementDirection = direction;  
+        }
+        else
+        {
+            Debug.Log($"opposite movement directions!");
+            collider1.MovementDirection = direction;
+            collider2.MovementDirection = -direction;
+        }
     }
     
     public void FlipMovementRelative(CustomBoundsCollider2D other)
@@ -164,7 +184,12 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     /// </summary>
     /// <param name="direction"></param>
     /// <returns></returns>
-    public abstract Vector2 GetSupportPoint(Vector2 direction);
+    public abstract Vector2 GetSupportPoint(Vector2 direction, Vector2 center = default);
+
+    public virtual void BuildCustomCollider()
+    {
+        
+    }
 
     private Vector2[] UpdateFaceNormals()
     {
@@ -185,5 +210,5 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
         this.MovementDirection = oldMovementDirection.RandomizeVector(Vector2.one, Vector2.one * 10f);
         this.spriteMover.magnitude = rand.RangeFloat(1f, 30f);
     }
-
+    
 }

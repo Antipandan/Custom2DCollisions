@@ -24,6 +24,7 @@ namespace CollisionDetectionAlgorithm
                 // Debug.Log($"supportPoints: {points[0]}, {points[1]}");
                 if (CalculateNextPoint(ref points, ref searchDirection))
                 {
+                    Debug.Log($"collision!");
                     return true;
                 }
                 maxNrIterations++;
@@ -46,7 +47,7 @@ namespace CollisionDetectionAlgorithm
         public static Vector2 GetMaxMinkowskiPoint(CustomBoundsCollider2D collider1,
             CustomBoundsCollider2D collider2, Vector2 direction)
         {
-            return collider1.GetSupportPoint(direction) - collider2.GetSupportPoint(-direction);
+            return collider1.GetSupportPoint(direction, collider1.transform.position) - collider2.GetSupportPoint(-direction, collider2.transform.position);
         }
 
         private static bool CalculateNextPoint(ref Simplex points, ref Vector2 searchDirection)

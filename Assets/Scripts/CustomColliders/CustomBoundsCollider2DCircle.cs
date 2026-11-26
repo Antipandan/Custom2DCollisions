@@ -12,13 +12,13 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
     public float Radius
     {
         get => radius;
+        private set => radius = value;
     }
 
     protected override void Awake()
     {
         base.Awake();
-        radius = spriteMover.SpriteBounds.extents.x;
-        Debug.Log($"radius: {radius}");
+        radius = OBBExtents.x;
         faceNormals = new[] { Vector2.up };
     }
 
@@ -40,9 +40,8 @@ public sealed class CustomBoundsCollider2DCircle : CustomBoundsCollider2D, IRand
         min = projectedValue - radius;
         max = projectedValue + radius;
     }
-
-
-    public override Vector2 GetSupportPoint(Vector2 direction)
+    
+    public override Vector2 GetSupportPoint(Vector2 direction, Vector2 center = default)
     {
         Vector2 supportPoint = (Vector2)gameObject.transform.position + (radius * direction.normalized);
         return supportPoint;

@@ -9,7 +9,6 @@ using Vectors;
 public class CollisionDetection : Singleton<CollisionDetection>
 {
     [SerializeField] private IntersectionCollisionStrategy collisionStrategy;
-    [SerializeField] public VectorRenderer renderer;
     private readonly List<CollisionPairs> allCollisionPairs = new List<CollisionPairs>();
     private readonly List<CustomBoundsCollider2D> collidersInScene = new List<CustomBoundsCollider2D>();
     private readonly HashSet<CustomBoundsCollider2D> collidersInSceneLUT = new HashSet<CustomBoundsCollider2D>();
@@ -19,6 +18,12 @@ public class CollisionDetection : Singleton<CollisionDetection>
     public UnityEvent OnCollisionDetected
     {
         get => onCollisionDetected;
+    }
+
+    public IntersectionCollisionStrategy CollisionStrategy
+    {
+        get => collisionStrategy;
+        set => collisionStrategy = value;
     }
     
     protected override void Awake()
@@ -85,6 +90,7 @@ public class CollisionDetection : Singleton<CollisionDetection>
 
     private void SubscribeEvents()
     {
+        UnsubscribeEvents();
         SceneManager.sceneUnloaded += Cleanup;
     }
 

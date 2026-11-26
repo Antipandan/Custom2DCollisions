@@ -70,7 +70,6 @@ namespace CollisionDetectionAlgorithm
 
             if (overlapingAxis == axisList.Count)
             {
-                Debug.Log($"collision between two circles!");
                 float halfDisplacementAmount = overlapingAmount / 2f;
                 CustomBoundsCollider2D.CollisionResponse(circleCollider1, circleCollider2);
                 HandleDisplacingColliders(circleCollider1, circleCollider2, halfDisplacementAmount);
@@ -94,9 +93,9 @@ namespace CollisionDetectionAlgorithm
             collider2.ProjectPointsOntoSeparatingAxis(currentSeparatingAxis, out float min2, out float max2);
             if (Overlaps(min1, min2, max1, max2, out overlapingAmount))
             {
-                Debug.Log($"overlapped on axis: {currentSeparatingAxis}");
-                Debug.Log($"collider1 : {collider1.name} mapped Values: {min1}, {max1}");
-                Debug.Log($"collider2 : {collider2.name} mapped Values: {min2}, {max2}");
+                // Debug.Log($"overlapped on axis: {currentSeparatingAxis}");
+                // Debug.Log($"collider1 : {collider1.name} mapped Values: {min1}, {max1}");
+                // Debug.Log($"collider2 : {collider2.name} mapped Values: {min2}, {max2}");
                 overlappingAxis++;
             }
         }
@@ -105,8 +104,8 @@ namespace CollisionDetectionAlgorithm
         {
             Debug.Log($"collision!");
             float halfDisplacementAmount = overlapingAmount;
-            // CustomBoundsCollider2D.CollisionResponse(collider1, collider2);
-            // HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
+            CustomBoundsCollider2D.CollisionResponse(collider1, collider2);
+            HandleDisplacingColliders(collider1, collider2, halfDisplacementAmount);
         };
     }
 

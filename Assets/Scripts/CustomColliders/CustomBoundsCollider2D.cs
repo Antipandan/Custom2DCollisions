@@ -55,7 +55,6 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     protected virtual void Update()
     {
         CheckCollisionBounds();
-        UpdateFaceNormals();
     }
 
     protected virtual void OnDrawGizmos()
@@ -72,12 +71,14 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
         ReferenceValidator.CheckComponentForNull(ref spriteMover, gameObject, nameof(spriteMover));
     }
 
+    // ReSharper disable once MemberCanBePrivate.Global
     public void FlipXMovement()
     {
         Vector2 oldDirection = spriteMover.MovementDirection;
         spriteMover.MovementDirection = new Vector2(oldDirection.x * -1, oldDirection.y);
     }
 
+    // ReSharper disable once MemberCanBePrivate.Global
     public void FlipYMovement()
     {
         Vector2 oldDirection = spriteMover.MovementDirection;

@@ -6,14 +6,14 @@ using CustomUtility;
 using UnityEngine;
 using Random = System.Random;
 
-public class ColliderSpawner : MonoBehaviour
+public class ColliderSpawner : Singleton<ColliderSpawner>
 {
     [SerializeField] private CircleCollider2D spawnArea;
     [SerializeField] [Range(0f, 60000f)]
     [Tooltip("Delay in milliseconds (ms)")] private float spawnDelay = 100f;
     [SerializeField] [Range(0, ushort.MaxValue)] private ushort nrSpawned = 1; 
     [SerializeField] private CustomBoundsCollider2D[] collidersToSpawn;
-    private int stateNumber = 0;
+    [SerializeField] private int stateNumber = 0;
     private Random rand;
 
     public float SpawnDelay
@@ -26,10 +26,33 @@ public class ColliderSpawner : MonoBehaviour
         get => spawnDelay / 1000f;
     }
 
-    private void Awake()
+    protected override void Awake()
     {
-        rand = new Random(stateNumber);
         CheckReferences();
+        base.Awake();
+        rand = new Random(stateNumber);
+    }
+
+    public void ChangeStateNumber(string stateNumber)
+    {
+        Debug.Log($"stateNumber: {stateNumber}");
+        int intState = 0;
+        if (!int.TryParse(stateNumber, out intState))
+        {
+            intState = CountChars(stateNumber);
+        }
+        rand = new Random(intState);
+        return;
+
+        static int CountChars(string str)
+        {
+            int num = 0;
+            foreach (char c in str)
+            {
+                num += c;
+            }
+            return num;
+        }
     }
 
     private void OnEnable()

@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-[CreateAssetMenu(menuName = "ScriptableObjects/Intersection Collision Strategy Bounds Pair GJK", fileName = "Intersection Collision Strategy Bounds Pair GJK")]
+[CreateAssetMenu(menuName = "ScriptableObjects/GJK Pair Bounds", fileName = "GJK Pair Bounds")]
 public class IntersectionCollisionStrategyPairBoundsGJK : IntersectionCollisionStrategy
 {
     public override bool CheckCollisionBroad(CollisionPairs colliders)
@@ -16,5 +16,6 @@ public class IntersectionCollisionStrategyPairBoundsGJK : IntersectionCollisionS
     public override void DetectCollisionNarrow(CollisionPairs pair)
     {
         base.DetectCollisionNarrow(pair);
+        PerformGJK(pair);
     }
 }

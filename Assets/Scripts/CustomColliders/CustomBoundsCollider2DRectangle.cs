@@ -12,19 +12,18 @@ public class CustomBoundsCollider2DRectangle : CustomBoundsCollider2D, IPoints
     {
         faceNormals = new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
         base.Awake();
-        Debug.Log($"rectangle bounds: {OBBExtents}");
+        // Debug.Log($"rectangle bounds: {OBBExtents}");
     }
 
     public override float[] ProjectPointsOntoSeparatingAxis(Vector2 separatingAxis)
     {
         if (RotatedFaceNormals == null) return null;
         Vector2 middle = gameObject.transform.position;
-        Matrix2x2 rotationMatrix = Matrix2x2.ConstructRotationMatrix(gameObject.transform.localEulerAngles.z * Mathf.Deg2Rad);
-        Vector2[] Vertices = GetAllConvexPoints(gameObject.transform.position);
-        Vector2 bottomLeftRotated = Vertices[0];
-        Vector2 topLeftRotated = Vertices[1];
-        Vector2 topRightRotated = Vertices[2];
-        Vector2 bottomRightRotated = Vertices[3];
+        Vector2[] vertices = GetAllConvexPoints(middle);
+        Vector2 bottomLeftRotated = vertices[0];
+        Vector2 topLeftRotated = vertices[1];
+        Vector2 topRightRotated = vertices[2];
+        Vector2 bottomRightRotated = vertices[3];
         float point1 = Vector2.Dot(bottomLeftRotated, separatingAxis);
         float point2 = Vector2.Dot(topLeftRotated, separatingAxis);
         float point3 = Vector2.Dot(topRightRotated, separatingAxis);

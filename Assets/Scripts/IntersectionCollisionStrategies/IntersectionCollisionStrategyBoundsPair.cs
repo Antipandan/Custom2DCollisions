@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-[CreateAssetMenu(menuName = "ScriptableObjects/Intersection Collision Strategy Bounds Pair", fileName = "Intersection Collision Strategy Bounds Pair")]
+[CreateAssetMenu(menuName = "ScriptableObjects/SAT Pair Bounds", fileName = "SAT Pair Bounds")]
 public class IntersectionCollisionStrategyBoundsPair : IntersectionCollisionStrategy
 {
     public override void DetectCollisionNarrow(CollisionPairs[] colliders)

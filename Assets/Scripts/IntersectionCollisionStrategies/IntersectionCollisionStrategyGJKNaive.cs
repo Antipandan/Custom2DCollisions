@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-[CreateAssetMenu(menuName = "ScriptableObjects/Intersection Collision Strategy Naive GJK", fileName = "Intersection Collision Strategy Naive GJK")]
+[CreateAssetMenu(menuName = "ScriptableObjects/GJK Naive", fileName = "GJK Naive")]
 
 public class IntersectionCollisionStrategyGJKNaive : IntersectionCollisionStrategy
 {

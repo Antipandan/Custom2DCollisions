@@ -9,6 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 48f2d1000ffb4f229db1c696769218dd, type: 3}
-  m_Name: Intersection Collision Strategy Naive GJK
-  m_EditorClassIdentifier: Assembly-CSharp::IntersectionCollisionStrategyGJKNaive
+  m_Script: {fileID: 11500000, guid: 7666d19db728496093cb7a176772343d, type: 3}
+  m_Name: SAT Pair Bounds
+  m_EditorClassIdentifier: Assembly-CSharp::IntersectionCollisionStrategyBoundsPair

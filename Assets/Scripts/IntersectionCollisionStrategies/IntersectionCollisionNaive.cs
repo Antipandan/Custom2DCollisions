@@ -2,7 +2,7 @@
 using UnityEngine;
 
 [Serializable]
-[CreateAssetMenu(menuName = "ScriptableObjects/Intersection Collision Strategy Naive", fileName = "Intersection Collision Strategy")]
+[CreateAssetMenu(menuName = "ScriptableObjects/SAT Naive", fileName = "SAT Naive")]
 public sealed class IntersectionCollisionNaive : IntersectionCollisionStrategy
 {
     public override bool SkipBroad

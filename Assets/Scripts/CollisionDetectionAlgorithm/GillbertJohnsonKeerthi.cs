@@ -7,7 +7,7 @@ namespace CollisionDetectionAlgorithm
 {
     public static class GillbertJohnsonKeerthi
     {
-        public const int maxIterations = 100;
+        public const int maxIterations = 20;
         public static bool CheckGillbertJohnsonKeerthi(CollisionPairs colliders, out Simplex containingPoints)
         {
             int maxNrIterations = 0;

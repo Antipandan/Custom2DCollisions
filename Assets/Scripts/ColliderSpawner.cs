@@ -33,13 +33,13 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
         rand = new Random(stateNumber);
     }
 
-    public void ChangeStateNumber(string stateNumber)
+    public void ChangeStateNumber(string newStateNumber)
     {
-        Debug.Log($"stateNumber: {stateNumber}");
+        Debug.Log($"newStateNumber: {newStateNumber}");
         int intState = 0;
-        if (!int.TryParse(stateNumber, out intState))
+        if (!int.TryParse(newStateNumber, out intState))
         {
-            intState = CountChars(stateNumber);
+            intState = CountChars(newStateNumber);
         }
         rand = new Random(intState);
         return;
@@ -92,7 +92,8 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
     private void CheckReferences()
     {
         ReferenceValidator.CheckObjectForNull(ref collidersToSpawn, gameObject, nameof(collidersToSpawn));
-        ReferenceValidator.CheckObjectForNull(ref rand, gameObject, nameof(rand));
+        ReferenceValidator.CheckObjectForNull(ref rand, out bool randNull, gameObject, nameof(rand), preventPlay: false);
+        if (randNull) rand = new Random(stateNumber);
         ReferenceValidator.CheckComponentForNull(ref spawnArea, gameObject, nameof(spawnArea));
     }
 
@@ -102,6 +103,7 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
         for (int _ = 0; _ < nrSpawned; _++)
         {
             Vector2 spawnPosition = ChooseSpawnArea(rand);
+            EventBus<CustomBoundsCollider2D>.Raise();
         }
     }
 }

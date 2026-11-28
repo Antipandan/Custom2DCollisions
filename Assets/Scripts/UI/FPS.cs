@@ -10,8 +10,7 @@ public sealed class FPS : CustomMonobehaviour
 {
     [SerializeField] private TextMeshProUGUI FPSCounter;
     [SerializeField] [Range(0f, 60000f)] private float updateIntervalMs = 250f;
-    public const float minimumFPS = 60f;
-
+    private int framesOver = 0;
     public float UpdateIntervalMs
     {
         get => updateIntervalMs;
@@ -46,6 +45,10 @@ public sealed class FPS : CustomMonobehaviour
     {
         while (true)
         {
+            if (CurrentFPS < Constants.lowestFPS) framesOver++;
+            else framesOver = 0;
+            
+            if (framesOver >= Constants.underLowestCountFrames)
             HandleUpdateText();
             yield return new WaitForSeconds(UpdateIntervalSeconds);
         }

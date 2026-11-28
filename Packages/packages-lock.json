@@ -1,5 +1,14 @@
 {
   "dependencies": {
+    "com.antipandan.customunityutilities": {
+      "version": "https://github.com/Antipandan/CustomUnityUtilities.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.test-framework": "1.6.0"
+      },
+      "hash": "eb30207bb4caf0e4b089bcf2fd03d0324ad85132"
+    },
     "com.unity.2d.animation": {
       "version": "13.0.4",
       "depth": 0,

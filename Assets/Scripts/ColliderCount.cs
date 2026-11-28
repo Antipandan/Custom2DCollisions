@@ -3,5 +3,7 @@ using UnityEngine;
 
 public class ColliderCount : MonoBehaviour
 {
-    [SerializeField] private TextMeshPro text;
+    [SerializeField] private TextMeshProUGUI text;
+    
+    
 }

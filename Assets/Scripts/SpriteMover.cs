@@ -4,7 +4,7 @@ using CustomUtility.CopyComponent;
 using UnityEngine;
 using Random = System.Random;
 
-public sealed class SpriteMover : MonoBehaviour , ICustomCopy<SpriteMover>
+public sealed class SpriteMover : MonoBehaviour
 {
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Vector2 movementDirection = Vector2.zero;

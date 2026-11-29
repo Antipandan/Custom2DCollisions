@@ -13,7 +13,7 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
     [SerializeField] private CircleCollider2D spawnArea;
     [SerializeField] [Range(0f, 60000f)]
     [Tooltip("Delay in milliseconds (ms)")] private float spawnDelay = 10f;
-    [SerializeField] [Min(0)] private int nrSpawned = 1_000_000; 
+    [SerializeField] [Min(0)] private int nrSpawned = 100_000; 
     [SerializeField] private CustomBoundsCollider2D[] collidersToSpawn;
     [SerializeField] private int stateNumber = 0;
     private EventBinding<BenchmarkStarted> benchmarkStarted;
@@ -51,7 +51,6 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
         benchmarkStarted = new EventBinding<BenchmarkStarted>(StartSpawning);
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void StartSpawning()
     {
         StartCoroutine(SpawnColliders());
@@ -60,7 +59,12 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void StopSpawning()
     {
-        StopCoroutine(SpawnColliders());
+        StopAllCoroutines();
+        foreach (CustomBoundsCollider2D collider in instantiatedColliders)
+        {
+            Destroy(collider.gameObject);
+        }
+        instantiatedColliders.Clear();
     }
 
     public void ChangeStateNumber(string newStateNumber)
@@ -99,8 +103,8 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
 
     private void UnSubscribeEvents()
     {
-        EventBus<BenchmarkStarted>.DeRegister();
-        EventBus<BenchmarkEnded>.DeRegister();
+        EventBus<BenchmarkStarted>.DeRegister(benchmarkStarted);
+        EventBus<BenchmarkEnded>.DeRegister(benchmarkEnded);
     }
 
     private void OnDisable()
@@ -146,9 +150,9 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
         for (int _ = 0; _ < toSpawn; _++)
         {
             Vector2 spawnPosition = ChooseSpawnArea(rand);
-            EventBus<CustomBoundsCollider2D>.Raise();
             CustomBoundsCollider2D colliderType = collidersToSpawn[rand.Next(0, collidersToSpawn.Length)];
             CustomBoundsCollider2D newlyInstantiatedCollider = Instantiate(colliderType, spawnPosition, Quaternion.identity);
+            EventBus<CustomBoundsCollider2D>.Raise(newlyInstantiatedCollider);
             newlyInstantiatedCollider.Randomize(rand);
             instantiatedColliders.Add(newlyInstantiatedCollider);
             yield return new WaitForSeconds(SpawnDelaySeconds);

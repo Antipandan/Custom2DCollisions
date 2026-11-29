@@ -36,7 +36,7 @@ namespace CollisionBenchmark
 
         protected override void UnsubscribeEvents()
         {
-            EventBus<BenchmarkEnded>.DeRegister();   
+            EventBus<BenchmarkEnded>.DeRegister(OnBenchmarkEnded);   
         }
 
         private void WriteToJSOnFile(BenchmarkEnded results)

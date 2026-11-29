@@ -21,6 +21,9 @@ public class ExitButton : CustomMonobehaviour
 
     private static void Quit()
     {
+        #if UNITY_EDITOR
+        ErrorHandling.ExitPlayModeProperly();
+        #endif
         Application.Quit(0);
     }
     protected override void UnsubscribeEvents()

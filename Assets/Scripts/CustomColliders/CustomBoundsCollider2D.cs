@@ -87,7 +87,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
 
     public static void CollisionResponse(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2)
     {
-        Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
+        // Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
         if ((Vector2.Dot(collider1.MovementDirection * collider1.spriteMover.magnitude, collider2.MovementDirection * collider2.spriteMover.magnitude) > 0))
         {
             if (collider1.spriteMover.magnitude >= collider2.spriteMover.magnitude) collider1.FlipMovement();
@@ -95,7 +95,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
         }
         else
         {
-            Debug.Log($"opposite movement directions!");
+            // Debug.Log($"opposite movement directions!");
             collider1.FlipMovement();
             collider2.FlipMovement();
         }
@@ -104,7 +104,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     public static void CollisionResponse(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
         Vector2 direction)
     {
-        Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
+        // Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
         if ((Vector2.Dot(collider1.MovementDirection * collider1.spriteMover.magnitude, collider2.MovementDirection * collider2.spriteMover.magnitude) > 0))
         {
             if (collider1.spriteMover.magnitude >= collider2.spriteMover.magnitude) collider1.MovementDirection = direction;
@@ -112,7 +112,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
         }
         else
         {
-            Debug.Log($"opposite movement directions!");
+            // Debug.Log($"opposite movement directions!");
             collider1.MovementDirection = direction;
             collider2.MovementDirection = -direction;
         }

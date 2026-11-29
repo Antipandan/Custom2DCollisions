@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using CustomUtility;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
@@ -13,7 +14,8 @@ public class CollisionDetection : Singleton<CollisionDetection>
     private readonly List<CustomBoundsCollider2D> collidersInScene = new List<CustomBoundsCollider2D>();
     private readonly HashSet<CustomBoundsCollider2D> collidersInSceneLUT = new HashSet<CustomBoundsCollider2D>();
     private UnityEvent onCollisionDetected = new UnityEvent();
-    public Action<CustomBoundsCollider2D> onNewColliderMade;
+    private EventBinding<CustomBoundsCollider2D> onNewColliderMade;
+    private EventBinding<CustomBoundsCollider2D> onBenchmarkEnded;
 
     public UnityEvent OnCollisionDetected
     {
@@ -29,7 +31,10 @@ public class CollisionDetection : Singleton<CollisionDetection>
     protected override void Awake()
     {
         base.Awake();
+        SetupCollections();
         CheckReferences();
+        onNewColliderMade = new EventBinding<CustomBoundsCollider2D>(PublishOnNewColliderMade);
+        onBenchmarkEnded = new EventBinding<CustomBoundsCollider2D>(ResetCollections);
     }
 
     private void OnEnable()
@@ -46,11 +51,30 @@ public class CollisionDetection : Singleton<CollisionDetection>
     {
         CheckCollision();
     }
+
+    private void SetupCollections()
+    {
+        CustomBoundsCollider2D[] collidersInScene = FindObjectsByType<CustomBoundsCollider2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+        this.collidersInScene.AddRange(collidersInScene);
+        this.collidersInSceneLUT.AddRange(collidersInScene);
+    }
     
     private void CheckReferences()
     {
         AddElementCollection(FindObjectsByType<CustomBoundsCollider2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None));
         allCollisionPairs.AddRange(CalculateAllCollisionPairs());
+    }
+
+    private void ResetCollections()
+    {
+        Debug.Log($"reseting!");
+        ClearCollections();
+        SetupCollections();
+        allCollisionPairs.TrimExcess();
+        collidersInScene.TrimExcess();
+        collidersInSceneLUT.TrimExcess();
+        allCollisionPairs.AddRange(CalculateAllCollisionPairs());
+        Debug.Log($"colliders in scene: {collidersInScene.Count}");
     }
 
     private CollisionPairs[] CalculateAllCollisionPairs()
@@ -91,6 +115,7 @@ public class CollisionDetection : Singleton<CollisionDetection>
     private void SubscribeEvents()
     {
         UnsubscribeEvents();
+        EventBus<CustomBoundsCollider2D>.Register(onNewColliderMade);
         SceneManager.sceneUnloaded += Cleanup;
     }
 
@@ -108,6 +133,7 @@ public class CollisionDetection : Singleton<CollisionDetection>
     {
         collidersInScene.Clear();
         collidersInSceneLUT.Clear();
+        allCollisionPairs.Clear();
     }
 
     private bool AddElementCollection(CustomBoundsCollider2D newCollider)
@@ -131,11 +157,14 @@ public class CollisionDetection : Singleton<CollisionDetection>
 
     private void RecalculateCollisionPairs(CustomBoundsCollider2D newCollider)
     {
-        CollisionPairs[] newPairs = new CollisionPairs[collidersInScene.Count];
+        int length = collidersInScene.Count - 1;
+        List<CollisionPairs> newPairs = new List<CollisionPairs>(length);
         for (int i = 0; i < collidersInScene.Count; i++)
         {
-            newPairs[i] = new CollisionPairs(newCollider, collidersInScene[i]);
+            CustomBoundsCollider2D collider = collidersInScene[i];
+            if (newCollider != collider) newPairs.Add(new CollisionPairs(newCollider, collider));
         }
+
         allCollisionPairs.AddRange(newPairs);
     }
 

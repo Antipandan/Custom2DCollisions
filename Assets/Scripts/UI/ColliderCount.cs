@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using CollisionBenchmark;
 using CustomUtility;
 using CustomUtility.Singleton;
 using TMPro;
@@ -7,8 +8,10 @@ using UnityEngine;
 public class ColliderCount : CustomSingleton<ColliderCount>
 {
     [SerializeField] private TextMeshProUGUI text;
+    private int startingNrColliders;
     private int nrColliders;
     private EventBinding<CustomBoundsCollider2D> onNewColliderSpawned;
+    private EventBinding<BenchmarkEnded> onBenchmarkEnded;
     
     public int NrColliders
     {
@@ -18,41 +21,49 @@ public class ColliderCount : CustomSingleton<ColliderCount>
     protected override void Awake()
     {
         base.Awake();
-        findNrColliders();
+        startingNrColliders = findNrColliders();
         ConfigureText();
         onNewColliderSpawned = new EventBinding<CustomBoundsCollider2D>(IncrementColliderCount);
+        onBenchmarkEnded = new EventBinding<BenchmarkEnded>(ResetCount);
     }
 
     protected override void SubscribeEvents()
     {
         UnsubscribeEvents();
         EventBus<CustomBoundsCollider2D>.Register(onNewColliderSpawned);
+        EventBus<BenchmarkEnded>.Register(onBenchmarkEnded);
     }
 
     protected override void UnsubscribeEvents()
     {
-        EventBus<CustomBoundsCollider2D>.DeRegister();
+        EventBus<CustomBoundsCollider2D>.DeRegister(onNewColliderSpawned);
+        EventBus<BenchmarkEnded>.DeRegister(onBenchmarkEnded);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private int findNrColliders()
     {
         int amount = FindObjectsByType<CustomBoundsCollider2D>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length;
-        nrColliders += amount;
         return amount;
     }
 
-    private void ConfigureText()
+    private void ResetCount()
+    {
+        nrColliders = 0;
+        ConfigureText(startingNrColliders);
+    }
+
+    private void ConfigureText(int amount = 0)
     {
         if (text == null) return;
-        text.text = $"Colliders: {nrColliders}";
+        text.text = $"Colliders: {amount}";
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void IncrementColliderCount()
     {
         nrColliders++;
-        ConfigureText();
+        ConfigureText(nrColliders);
     }
 
     protected override void CheckReferences()

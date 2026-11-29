@@ -18,7 +18,7 @@ namespace CollisionDetectionAlgorithm
             float halfDepth = depth / 2f;
             collider1.FlipMovement();
             collider2.FlipMovement();
-            // CustomBoundsCollider2D.CollisionResponse(collider1, collider2, direction);
+            CustomBoundsCollider2D.CollisionResponse(collider1, collider2, direction);
             collider1.transform.position += (Vector3)collider1.SpriteMover.MovementDirection * (halfDepth + StaticCollisionData.Epsilon);
             collider2.transform.position += (Vector3)collider2.SpriteMover.MovementDirection * (halfDepth + StaticCollisionData.Epsilon);
         }
@@ -32,7 +32,6 @@ namespace CollisionDetectionAlgorithm
                 CollisionData closestEdgeNormal = FindClosestEdge(vertices);
                 Vector2 newSupportPoint = GillbertJohnsonKeerthi.GetMaxMinkowskiPoint(collider1, collider2, closestEdgeNormal.minNormal);
                 float distance = Vector2.Dot(newSupportPoint, closestEdgeNormal.minNormal);
-                Debug.Log($"difference: {distance - closestEdgeNormal.minDistance}");
                 if (distance - closestEdgeNormal.minDistance <= StaticCollisionData.Epsilon * 10)
                 {
                     MoveShapes(collider1, collider2, distance, closestEdgeNormal.minNormal);

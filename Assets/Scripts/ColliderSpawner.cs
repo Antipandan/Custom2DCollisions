@@ -2,6 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using CollisionBenchmark;
 using CustomUtility;
 using UnityEngine;
 using Random = System.Random;
@@ -10,10 +12,13 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
 {
     [SerializeField] private CircleCollider2D spawnArea;
     [SerializeField] [Range(0f, 60000f)]
-    [Tooltip("Delay in milliseconds (ms)")] private float spawnDelay = 100f;
-    [SerializeField] [Range(0, ushort.MaxValue)] private ushort nrSpawned = 1; 
+    [Tooltip("Delay in milliseconds (ms)")] private float spawnDelay = 10f;
+    [SerializeField] [Min(0)] private int nrSpawned = 1_000_000; 
     [SerializeField] private CustomBoundsCollider2D[] collidersToSpawn;
     [SerializeField] private int stateNumber = 0;
+    private EventBinding<BenchmarkStarted> benchmarkStarted;
+    private EventBinding<BenchmarkEnded> benchmarkEnded;
+    private List<CustomBoundsCollider2D> instantiatedColliders = new List<CustomBoundsCollider2D>(Constants.preAllocatedColliders);
     private Random rand;
 
     public float SpawnDelay
@@ -26,11 +31,36 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
         get => spawnDelay / 1000f;
     }
 
+    public int NrSpawned
+    {
+        get => nrSpawned;
+        set => nrSpawned = Math.Max(value, 0);
+    }
+
+    public int StateNumber
+    {
+        get => stateNumber;
+    }
+
     protected override void Awake()
     {
         CheckReferences();
         base.Awake();
         rand = new Random(stateNumber);
+        benchmarkEnded = new EventBinding<BenchmarkEnded>(StopSpawning);
+        benchmarkStarted = new EventBinding<BenchmarkStarted>(StartSpawning);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void StartSpawning()
+    {
+        StartCoroutine(SpawnColliders());
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void StopSpawning()
+    {
+        StopCoroutine(SpawnColliders());
     }
 
     public void ChangeStateNumber(string newStateNumber)
@@ -57,12 +87,25 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
 
     private void OnEnable()
     {
-        StartCoroutine(SpawnColliders());
+        SubscribeEvents();
+    }
+
+    private void SubscribeEvents()
+    {
+        UnSubscribeEvents();
+        EventBus<BenchmarkStarted>.Register(benchmarkStarted);
+        EventBus<BenchmarkEnded>.Register(benchmarkEnded);
+    }
+
+    private void UnSubscribeEvents()
+    {
+        EventBus<BenchmarkStarted>.DeRegister();
+        EventBus<BenchmarkEnded>.DeRegister();
     }
 
     private void OnDisable()
     {
-        StopCoroutine(SpawnColliders());
+        UnSubscribeEvents();
     }
 
     private Vector2 ChooseSpawnArea(Random random)
@@ -99,11 +142,16 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
 
     private IEnumerator SpawnColliders()
     {
-        yield return new WaitForSeconds(SpawnDelaySeconds);
-        for (int _ = 0; _ < nrSpawned; _++)
+        int toSpawn = nrSpawned;
+        for (int _ = 0; _ < toSpawn; _++)
         {
             Vector2 spawnPosition = ChooseSpawnArea(rand);
             EventBus<CustomBoundsCollider2D>.Raise();
+            CustomBoundsCollider2D colliderType = collidersToSpawn[rand.Next(0, collidersToSpawn.Length)];
+            CustomBoundsCollider2D newlyInstantiatedCollider = Instantiate(colliderType, spawnPosition, Quaternion.identity);
+            newlyInstantiatedCollider.Randomize(rand);
+            instantiatedColliders.Add(newlyInstantiatedCollider);
+            yield return new WaitForSeconds(SpawnDelaySeconds);
         }
     }
 }

@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using CollisionBenchmark;
 using CustomUtility;
 using TMPro;
 using UnityEngine;
@@ -41,15 +42,19 @@ public sealed class FPS : CustomMonobehaviour
         ReferenceValidator.CheckComponentForNull(ref FPSCounter, gameObject, nameof(FPSCounter));    
     }
 
+    private void Update()
+    {
+        if (CurrentFPS < Constants.lowestFPS) framesOver++;
+        else framesOver = 0;
+    }
+
     private IEnumerator UpdateFPS()
     {
         while (true)
         {
-            if (CurrentFPS < Constants.lowestFPS) framesOver++;
-            else framesOver = 0;
-            
-            if (framesOver >= Constants.underLowestCountFrames)
+            if (framesOver >= Constants.underLowestCountFrames) EventBus<BenchmarkEnded>.Raise();
             HandleUpdateText();
+            SamplePerformance();
             yield return new WaitForSeconds(UpdateIntervalSeconds);
         }
 
@@ -64,5 +69,11 @@ public sealed class FPS : CustomMonobehaviour
                 FPSCounter.text = $"FPS: {FPS.ToString("0.00", CultureInfo.CurrentCulture)}";
             }
         }
+    }
+
+    private void SamplePerformance()
+    {
+        BenchmarkData data = new BenchmarkData(CurrentFPS, ColliderCount.Instance.NrColliders);
+        EventBus<BenchmarkData>.Raise(data);
     }
 }

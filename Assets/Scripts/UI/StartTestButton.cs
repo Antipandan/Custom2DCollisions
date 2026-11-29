@@ -9,7 +9,6 @@ using Button = UnityEngine.UI.Button;
 public class StartTestButton : CustomSingleton<StartTestButton>
 {
     [SerializeField] private Button startButton;
-    public static readonly List<CustomBoundsCollider2D> instantiatedColliders = new List<CustomBoundsCollider2D>(5000);
     
     protected override void CheckReferences()
     {

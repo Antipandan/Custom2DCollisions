@@ -1,9 +1,9 @@
 ﻿using CustomUtility;
-using UnityEngine;
 using CustomUtility.Editor;
+using UnityEngine;
 namespace DefaultNamespace
 {
-    public static class Check
+    public static class EditorCheck
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void CheckSystems()
@@ -15,7 +15,6 @@ namespace DefaultNamespace
                 const string message = "Unable to find any FPS components in the scene.";
                 Logging.LogRegularStringMessage(message, ErrorSeverity.FatalError);
                 ErrorHandling.PreventEnteringPlayMode(message);
-                BuildCancel.PreventBuild();
             }
             else
             {

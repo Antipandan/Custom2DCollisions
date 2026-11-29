@@ -1,13 +1,20 @@
 ﻿using System.Runtime.CompilerServices;
 using CustomUtility;
+using CustomUtility.Singleton;
 using TMPro;
 using UnityEngine;
 
-public class ColliderCount : CustomMonobehaviour
+public class ColliderCount : CustomSingleton<ColliderCount>
 {
     [SerializeField] private TextMeshProUGUI text;
     private int nrColliders;
     private EventBinding<CustomBoundsCollider2D> onNewColliderSpawned;
+    
+    public int NrColliders
+    {
+        get => nrColliders;
+    }
+
     protected override void Awake()
     {
         base.Awake();
@@ -45,6 +52,7 @@ public class ColliderCount : CustomMonobehaviour
     private void IncrementColliderCount()
     {
         nrColliders++;
+        ConfigureText();
     }
 
     protected override void CheckReferences()

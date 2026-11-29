@@ -15,7 +15,7 @@ public class StopTestButton : CustomSingleton<StopTestButton>
 
     private static void OnEndClicked()
     {
-        EventBus<BenchmarkEnded>.Raise();
+        Benchmark.StopBenchmark();
     }
 
     protected override void SubscribeEvents()

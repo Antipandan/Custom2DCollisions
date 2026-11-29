@@ -1,12 +1,23 @@
 ﻿using System;
+using UnityEngine;
 
 namespace CollisionBenchmark
 {
     [Serializable]
     public struct BenchmarkData
     {
-        private float FPS;
-        private uint nrColliders;
+        [SerializeField] [HideInInspector] private float FPS;
+        [SerializeField] [HideInInspector] private uint nrColliders;
+        
+        public float FPSCount
+        {
+            get => FPS;
+        }
+
+        public uint NrColliders
+        {
+            get => nrColliders;
+        }
 
         public BenchmarkData(float fps, uint nrColliders)
         {

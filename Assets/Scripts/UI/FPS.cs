@@ -12,9 +12,7 @@ public sealed class FPS : CustomMonobehaviour
     [SerializeField] private TextMeshProUGUI FPSCounter;
     [SerializeField] [Range(0f, 60000f)] private float updateIntervalMs = 250f;
     private int framesOver = 0;
-    private bool sampleFPS = false;
-    private EventBinding<BenchmarkStarted> start;
-    private EventBinding<BenchmarkEnded> stop;
+
     public float UpdateIntervalMs
     {
         get => updateIntervalMs;
@@ -25,7 +23,7 @@ public sealed class FPS : CustomMonobehaviour
         get => updateIntervalMs / 1000f;
     }
 
-    public float CurrentFPS
+    public static float CurrentFPS
     {
         get => 1 / Time.unscaledDeltaTime;
     }
@@ -33,8 +31,7 @@ public sealed class FPS : CustomMonobehaviour
     protected override void Awake()
     {
         base.Awake();
-        start = new EventBinding<BenchmarkStarted>(OnBenchmarkStarted);
-        stop = new EventBinding<BenchmarkEnded>(OnBenchmarkEnded);
+
     }
 
     protected override void OnEnable()
@@ -48,35 +45,13 @@ public sealed class FPS : CustomMonobehaviour
         UnsubscribeEvents();
         StopCoroutine(UpdateFPS());
     }
-
-    protected override void SubscribeEvents()
-    {
-        base.SubscribeEvents();
-        EventBus<BenchmarkStarted>.Register(start);
-        EventBus<BenchmarkEnded>.Register(stop);
-    }
-
-    protected override void UnsubscribeEvents()
-    {
-        EventBus<BenchmarkStarted>.DeRegister(start);
-        EventBus<BenchmarkEnded>.DeRegister(stop);
-    }
+    
 
     protected override void CheckReferences()
     {
         ReferenceValidator.CheckComponentForNull(ref FPSCounter, gameObject, nameof(FPSCounter));    
     }
-
-    private void OnBenchmarkStarted()
-    {
-        sampleFPS = true;
-        framesOver = 0;
-    }
-
-    private void OnBenchmarkEnded()
-    {
-        sampleFPS = false;
-    }
+    
 
     private void Update()
     {
@@ -91,10 +66,9 @@ public sealed class FPS : CustomMonobehaviour
             if (framesOver >= Constants.underLowestCountFrames)
             {
                 Debug.Log($"Test automatically aborted due to low framerates!");
-                EventBus<BenchmarkEnded>.Raise();
+                Benchmark.StopBenchmark();
             }
             HandleUpdateText();
-            if (sampleFPS) SamplePerformance();
             yield return new WaitForSeconds(UpdateIntervalSeconds);
         }
 
@@ -111,9 +85,5 @@ public sealed class FPS : CustomMonobehaviour
         }
     }
 
-    private void SamplePerformance()
-    {
-        BenchmarkData data = new BenchmarkData(CurrentFPS, ColliderCount.Instance.NrColliders);
-        EventBus<BenchmarkData>.Raise(data);
-    }
+
 }

@@ -1,0 +1,56 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using CollisionBenchmark;
+using CustomUtility;
+using UnityEngine;
+
+public class BenchmarkDataPooler : CustomMonobehaviour
+{
+    [SerializeField] [Range(0f, 1000f)] private float updateIntervalMs = 50f;
+    private List<BenchmarkData> benchmarkData;
+    public float UpdateIntervalMs { get => updateIntervalMs;}
+    public float UpdateIntervalSeconds { get => updateIntervalMs / 1000f; }
+    private EventBinding<BenchmarkStarted> start;
+    private EventBinding<BenchmarkEnded> stop;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        start = new EventBinding<BenchmarkStarted>(OnBenchmarkStarted);
+        stop = new EventBinding<BenchmarkEnded>(OnBenchmarkEnded);
+    }
+
+    private IEnumerator SamplePerformance()
+    {
+        while (true)
+        {
+            float currentFPS = FPS.CurrentFPS;
+            BenchmarkData data = new BenchmarkData(currentFPS, ColliderCount.Instance.NrColliders);
+            EventBus<BenchmarkData>.Raise(data);
+            yield return new WaitForSeconds(UpdateIntervalSeconds);
+        }
+        yield break;
+    }
+
+    private void OnBenchmarkStarted()
+    {
+        StartCoroutine(SamplePerformance());
+    }
+
+    private void OnBenchmarkEnded()
+    {
+        StopAllCoroutines();
+    }
+    protected override void SubscribeEvents()
+    {
+        base.SubscribeEvents();
+        EventBus<BenchmarkStarted>.Register(start);
+        EventBus<BenchmarkEnded>.Register(stop);
+    }
+
+    protected override void UnsubscribeEvents()
+    {
+        EventBus<BenchmarkStarted>.DeRegister(start);
+        EventBus<BenchmarkEnded>.DeRegister(stop);
+    }
+}

@@ -8,9 +8,28 @@ public class UI : MonoBehaviour
     [SerializeField] private IntersectionCollisionStrategy[] strats;
     [SerializeField] private TMP_Dropdown selectCollisionStrategies;
     [SerializeField] private CollisionDetection currentCollisionDetectionMethod;
+    private static UI instance;
+    
+    public CollisionDetection CurrentCollisionDetectionMethod
+    {
+        get => currentCollisionDetectionMethod;
+    }
+
+    public static UI Instance
+    {
+        get => instance;
+    }
+
     private void Awake()
     {
         CheckReferences();
+        CheckSingleton();
+    }
+
+    private void CheckSingleton()
+    {
+        if (instance == null) instance = this;
+        else Destroy(gameObject);
     }
 
     private void OnEnable()

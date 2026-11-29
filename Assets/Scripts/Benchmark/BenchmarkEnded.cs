@@ -1,10 +1,16 @@
 ﻿using System;
+using UnityEngine;
 
 namespace CollisionBenchmark
 {
     [Serializable]
     public struct BenchmarkEnded
     {
-        public readonly BenchmarkData[] benchmarkResults;
+        [SerializeField] public BenchmarkData[] benchmarkResults;
+        
+        public BenchmarkEnded(BenchmarkData[] benchmarkResults)
+        {
+            this.benchmarkResults = benchmarkResults;
+        }
     }
 }

@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
+using System.IO;
 using CustomUtility;
+using CustomUtility.Singleton;
 using UnityEngine;
 
 namespace CollisionBenchmark
@@ -7,14 +9,22 @@ namespace CollisionBenchmark
     [System.Serializable]
     public class Benchmark : CustomMonobehaviour
     {
+        private static Benchmark instance;
         [SerializeField] [HideInInspector] private List<BenchmarkData> benchmarkData = new List<BenchmarkData>(Constants.preAllocatedColliders);
         [SerializeField] private FPS FpsCounter;
-        private EventBinding<BenchmarkEnded> OnBenchmarkEnded;
+        private EventBinding<BenchmarkData> benchmarkDataReceived;
 
         protected override void Awake()
         {
             base.Awake();
-            OnBenchmarkEnded = new EventBinding<BenchmarkEnded>(WriteToJSOnFile);
+            CheckSingleton();
+            benchmarkDataReceived = new EventBinding<BenchmarkData>(WriteToBenchmarkData);
+        }
+
+        private void CheckSingleton()
+        {
+            if (instance == null) instance = this;
+            else Destroy(gameObject);
         }
 
         protected override void CheckReferences()
@@ -28,20 +38,54 @@ namespace CollisionBenchmark
             }
         }
 
+        private void WriteToBenchmarkData(BenchmarkData newData)
+        {
+            benchmarkData.Add(newData);
+        }
+
         protected override void SubscribeEvents()
         {
             base.SubscribeEvents();
-            EventBus<BenchmarkEnded>.Register(OnBenchmarkEnded);
+            EventBus<BenchmarkData>.Register(benchmarkDataReceived);
         }
 
         protected override void UnsubscribeEvents()
         {
-            EventBus<BenchmarkEnded>.DeRegister(OnBenchmarkEnded);   
+            EventBus<BenchmarkData>.DeRegister(benchmarkDataReceived);
         }
 
-        private void WriteToJSOnFile(BenchmarkEnded results)
+        private void WriteToJSOnFile()
         {
-            
+            string jsonPath = Path.Combine(Application.persistentDataPath,
+                $"results_{UI.Instance.CurrentCollisionDetectionMethod.GetType().Name}.json");
+            Debug.Log($"path: {jsonPath}");
+            PrintData();
+            BenchmarkEnded rawData = new BenchmarkEnded(benchmarkData.ToArray());
+            string contents = JsonUtility.ToJson(new BenchmarkEndNiceFormat(rawData));
+            Debug.Log($"serialized contents: {contents}");
+            File.WriteAllText(jsonPath, contents);
+            Debug.Log($"created: {jsonPath}");
+        }
+
+        private void PrintData()
+        {
+            foreach (BenchmarkData data in benchmarkData)
+            {
+                Debug.Log($"fps: {data.FPSCount}, colliders: {data.NrColliders}");
+            }
+        }
+
+        private void ResetCollections()
+        {
+            benchmarkData.Clear();
+        }
+
+        public static void StopBenchmark()
+        {
+            EventBus<BenchmarkEnded>.Raise();
+            EventBus<ResetBenchmark>.Raise();
+            instance.WriteToJSOnFile();
+            instance.ResetCollections();
         }
     }
 }

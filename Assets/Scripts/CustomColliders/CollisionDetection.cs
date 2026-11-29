@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using CollisionBenchmark;
 using CustomUtility;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -13,14 +14,9 @@ public class CollisionDetection : Singleton<CollisionDetection>
     private readonly List<CollisionPairs> allCollisionPairs = new List<CollisionPairs>();
     private readonly List<CustomBoundsCollider2D> collidersInScene = new List<CustomBoundsCollider2D>();
     private readonly HashSet<CustomBoundsCollider2D> collidersInSceneLUT = new HashSet<CustomBoundsCollider2D>();
-    private UnityEvent onCollisionDetected = new UnityEvent();
     private EventBinding<CustomBoundsCollider2D> onNewColliderMade;
-    private EventBinding<CustomBoundsCollider2D> onBenchmarkEnded;
-
-    public UnityEvent OnCollisionDetected
-    {
-        get => onCollisionDetected;
-    }
+    private EventBinding<ResetBenchmark> onBenchmarkEnded;
+    
 
     public IntersectionCollisionStrategy CollisionStrategy
     {
@@ -34,7 +30,7 @@ public class CollisionDetection : Singleton<CollisionDetection>
         SetupCollections();
         CheckReferences();
         onNewColliderMade = new EventBinding<CustomBoundsCollider2D>(PublishOnNewColliderMade);
-        onBenchmarkEnded = new EventBinding<CustomBoundsCollider2D>(ResetCollections);
+        onBenchmarkEnded = new EventBinding<ResetBenchmark>(ResetCollections);
     }
 
     private void OnEnable()
@@ -75,6 +71,7 @@ public class CollisionDetection : Singleton<CollisionDetection>
         collidersInSceneLUT.TrimExcess();
         allCollisionPairs.AddRange(CalculateAllCollisionPairs());
         Debug.Log($"colliders in scene: {collidersInScene.Count}");
+        Debug.Log($"count: {allCollisionPairs.Count}");
     }
 
     private CollisionPairs[] CalculateAllCollisionPairs()
@@ -116,11 +113,14 @@ public class CollisionDetection : Singleton<CollisionDetection>
     {
         UnsubscribeEvents();
         EventBus<CustomBoundsCollider2D>.Register(onNewColliderMade);
+        EventBus<ResetBenchmark>.Register(onBenchmarkEnded);
         SceneManager.sceneUnloaded += Cleanup;
     }
 
     private void UnsubscribeEvents()
     {
+        EventBus<CustomBoundsCollider2D>.DeRegister(onNewColliderMade);
+        EventBus<ResetBenchmark>.DeRegister(onBenchmarkEnded);
         SceneManager.sceneUnloaded -= Cleanup;
     }
 
@@ -164,7 +164,6 @@ public class CollisionDetection : Singleton<CollisionDetection>
             CustomBoundsCollider2D collider = collidersInScene[i];
             if (newCollider != collider) newPairs.Add(new CollisionPairs(newCollider, collider));
         }
-
         allCollisionPairs.AddRange(newPairs);
     }
 

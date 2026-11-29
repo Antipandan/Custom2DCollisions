@@ -7,7 +7,7 @@ namespace CollisionDetectionAlgorithm
 {
     public static class GillbertJohnsonKeerthi
     {
-        public const int maxIterations = 20;
+        public const int maxIterations = 6;
         public static bool CheckGillbertJohnsonKeerthi(CollisionPairs colliders, out Simplex containingPoints)
         {
             int maxNrIterations = 0;
@@ -24,7 +24,6 @@ namespace CollisionDetectionAlgorithm
                 // Debug.Log($"supportPoints: {points[0]}, {points[1]}");
                 if (CalculateNextPoint(ref points, ref searchDirection))
                 {
-                    Debug.Log($"collision!");
                     return true;
                 }
                 maxNrIterations++;

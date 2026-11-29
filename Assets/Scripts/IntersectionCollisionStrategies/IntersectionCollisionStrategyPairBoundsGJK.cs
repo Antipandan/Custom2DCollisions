@@ -18,4 +18,9 @@ public class IntersectionCollisionStrategyPairBoundsGJK : IntersectionCollisionS
         base.DetectCollisionNarrow(pair);
         PerformGJK(pair);
     }
+
+    public override string CollisionStrategyName()
+    {
+        return "GJK Pair Bounds";
+    }
 }

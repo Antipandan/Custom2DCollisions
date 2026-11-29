@@ -14,4 +14,9 @@ public class IntersectionCollisionStrategyGJKNaive : IntersectionCollisionStrate
         base.DetectCollisionNarrow(pair);
         PerformGJK(pair);
     }
+
+    public override string CollisionStrategyName()
+    {
+        return "GJK Naive";
+    }
 }

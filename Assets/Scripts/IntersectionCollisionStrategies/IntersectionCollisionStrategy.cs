@@ -70,4 +70,9 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
     {
         return CheckCollisionBroad(colliders.Collider1, colliders.Collider2);
     }
+
+    public virtual string CollisionStrategyName()
+    {
+        return GetType().Name;
+    }
 }

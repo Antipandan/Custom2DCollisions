@@ -26,4 +26,9 @@ public sealed class IntersectionCollisionNaive : IntersectionCollisionStrategy
     {
         return true;
     }
+
+    public override string CollisionStrategyName()
+    {
+        return "SAT Naive";
+    }
 }

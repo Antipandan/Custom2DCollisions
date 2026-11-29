@@ -24,4 +24,9 @@ public class IntersectionCollisionStrategyBoundsPair : IntersectionCollisionStra
     {
         return base.CheckCollisionBroad(colliders);
     }
+
+    public override string CollisionStrategyName()
+    {
+        return "SAT Pair Bounds";
+    }
 }

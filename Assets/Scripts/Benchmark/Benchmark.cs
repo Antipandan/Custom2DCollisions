@@ -57,14 +57,10 @@ namespace CollisionBenchmark
         private void WriteToJSOnFile()
         {
             string jsonPath = Path.Combine(Application.persistentDataPath,
-                $"results_{UI.Instance.CurrentCollisionDetectionMethod.GetType().Name}.json");
-            Debug.Log($"path: {jsonPath}");
-            PrintData();
+                $"results_{UI.Instance.CurrentCollisionDetectionMethod.CollisionStrategy.CollisionStrategyName()}.json");
             BenchmarkEnded rawData = new BenchmarkEnded(benchmarkData.ToArray());
             string contents = JsonUtility.ToJson(new BenchmarkEndNiceFormat(rawData));
-            Debug.Log($"serialized contents: {contents}");
             File.WriteAllText(jsonPath, contents);
-            Debug.Log($"created: {jsonPath}");
         }
 
         private void PrintData()

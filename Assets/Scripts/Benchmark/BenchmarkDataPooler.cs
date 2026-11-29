@@ -6,9 +6,10 @@ using UnityEngine;
 
 public class BenchmarkDataPooler : CustomMonobehaviour
 {
-    [SerializeField] [Range(0f, 1000f)] private float updateIntervalMs = 50f;
+    public const float maxUpdateFrequencyMS = 1000f;
+    [SerializeField] [Range(0f, maxUpdateFrequencyMS)] private float updateIntervalMs = 50f;
     private List<BenchmarkData> benchmarkData;
-    public float UpdateIntervalMs { get => updateIntervalMs;}
+    public float UpdateIntervalMs { get => updateIntervalMs; set => updateIntervalMs = Mathf.Clamp(value, 0, maxUpdateFrequencyMS); }
     public float UpdateIntervalSeconds { get => updateIntervalMs / 1000f; }
     private EventBinding<BenchmarkStarted> start;
     private EventBinding<BenchmarkEnded> stop;

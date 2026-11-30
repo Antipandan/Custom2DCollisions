@@ -1,0 +1,1 @@
+Tested bloated install of AtlasOS (Win 10 Pro): https://github.com/Atlas-OS/Atlas. All mitigations disabled + no internet. 

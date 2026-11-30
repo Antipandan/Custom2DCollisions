@@ -1,0 +1,4 @@
+CPU: Intel Xeon X5650 @ 4Ghz
+Ram: 24GB DDR3 @ 1603mt/s cl 9 triple channel
+Motherboard: Asus P6T Deluxe V2
+GPU: Nvidia Gefore GTX 1060 6GB

@@ -1,0 +1,1 @@
+Testing performed on a fresh install of AtlasOS (Win 10 Pro): https://github.com/Atlas-OS/Atlas. Windows defender + mitigations + core isolation turned off

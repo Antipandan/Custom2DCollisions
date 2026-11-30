@@ -1,0 +1,4 @@
+CPU: Core I7 5930K @ 4Ghz
+Ram: 16GB DDR4 @ 2400mt/s cl 15 quad channel
+Motherboard: MSI X99A Raider
+GPU: Nvidia Gefore GTX 1080 Ti

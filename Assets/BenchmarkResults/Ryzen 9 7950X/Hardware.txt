@@ -1,0 +1,4 @@
+CPU: Ryzen 9 7950X
+Ram: 32GB DDR5 @ 6000mt/s cl 32
+Motherboard: Asus Crosshair X670E Hero
+GPU: Nvidia Geforce RTX 3080 Ti

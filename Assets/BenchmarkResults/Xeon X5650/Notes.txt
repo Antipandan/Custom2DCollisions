@@ -1,0 +1,1 @@
+Tested on fresh install of AtlasOS (Win 10 Pro): https://github.com/Atlas-OS/Atlas. Disabled windows defender + all mitigations + Core isolation + Realtime Priority + no internet

@@ -1,0 +1,4 @@
+CPU: AMD Ryzen 5 2600 @ 4Ghz
+RAM: 16 GB DDR4 2666MT/s
+Motherboard: Gigabyte b450m ds3h
+GPU: Nvidia Geforce GTX 1060 6GB   

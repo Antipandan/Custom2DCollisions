@@ -4262,7 +4262,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2609111263703828980, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 0
+      value: 2147483647
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalScale.x
@@ -4278,11 +4278,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.252
+      value: 2.04
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.781
+      value: -0.17
       objectReference: {fileID: 0}
     - target: {fileID: 5206116708273679692, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4318,10 +4318,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: magnitude
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
       propertyPath: rotationSpeed
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: movementDirection.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7959498895368442994, guid: ff342f5e81323da48bca54b650f5c240, type: 3}
+      propertyPath: movementDirection.y
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -5668,11 +5676,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: magnitude
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3475873289477684834, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: rotationSpeed
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5858364845258617388, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: m_LocalScale.x
@@ -5732,7 +5740,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8079027745958047326, guid: 2b85b3d6eb5105c4ba76a53308baaeb5, type: 3}
       propertyPath: m_StaticEditorFlags
-      value: 0
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

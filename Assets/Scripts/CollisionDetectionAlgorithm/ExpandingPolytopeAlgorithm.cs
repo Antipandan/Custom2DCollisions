@@ -28,8 +28,6 @@ namespace CollisionDetectionAlgorithm
             while (nrIterations < GillbertJohnsonKeerthi.maxIterations)
             {
                 CollisionData closestEdgeNormal = FindClosestEdge(vertices);
-                Debug.Log($"closest edge normal: {closestEdgeNormal.minNormal}");
-                Debug.Log($"vertex indices: j: {closestEdgeNormal.minIndex}, i: {closestEdgeNormal.minIndex - 1}");
                 Vector2 newSupportPoint = GillbertJohnsonKeerthi.GetMaxMinkowskiPoint(collider1, collider2, closestEdgeNormal.minNormal);
                 float distance = Vector2.Dot(newSupportPoint, closestEdgeNormal.minNormal);
                 if (distance - closestEdgeNormal.minDistance <= StaticCollisionData.Epsilon * 10)

@@ -31,7 +31,7 @@ public sealed class FPS : CustomMonobehaviour
     protected override void Awake()
     {
         base.Awake();
-
+        QualitySettings.vSyncCount = 0;
     }
 
     protected override void OnEnable()

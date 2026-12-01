@@ -104,6 +104,7 @@ public abstract class CustomBoundsCollider2D : MonoBehaviour
     public static void CollisionResponse(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2,
         Vector2 direction)
     {
+        Debug.Log($"direction: {direction}");
         // Debug.Log($"movement directions: {collider1.MovementDirection} : {collider2.MovementDirection}");
         if ((Vector2.Dot(collider1.MovementDirection * collider1.spriteMover.magnitude, collider2.MovementDirection * collider2.spriteMover.magnitude) > 0))
         {

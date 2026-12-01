@@ -18,6 +18,7 @@ namespace DefaultNamespace
             if (colliderSpawner != null &&  slider != null)
             {
                 slider.maxValue = colliderSpawner.NrSpawned;
+                slider.value = Constants.defaultMaxSpawnedColliders;
                 ConfigureNrText();
             }
         }

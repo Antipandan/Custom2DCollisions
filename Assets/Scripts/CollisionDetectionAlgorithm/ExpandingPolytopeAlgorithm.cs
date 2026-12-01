@@ -16,8 +16,6 @@ namespace CollisionDetectionAlgorithm
         internal static void MoveShapes(CustomBoundsCollider2D collider1, CustomBoundsCollider2D collider2, float depth, Vector2 direction)
         {
             float halfDepth = depth / 2f;
-            collider1.FlipMovement();
-            collider2.FlipMovement();
             CustomBoundsCollider2D.CollisionResponse(collider1, collider2, direction);
             collider1.transform.position += (Vector3)collider1.SpriteMover.MovementDirection * (halfDepth + StaticCollisionData.Epsilon);
             collider2.transform.position += (Vector3)collider2.SpriteMover.MovementDirection * (halfDepth + StaticCollisionData.Epsilon);
@@ -30,6 +28,8 @@ namespace CollisionDetectionAlgorithm
             while (nrIterations < GillbertJohnsonKeerthi.maxIterations)
             {
                 CollisionData closestEdgeNormal = FindClosestEdge(vertices);
+                Debug.Log($"closest edge normal: {closestEdgeNormal.minNormal}");
+                Debug.Log($"vertex indices: j: {closestEdgeNormal.minIndex}, i: {closestEdgeNormal.minIndex - 1}");
                 Vector2 newSupportPoint = GillbertJohnsonKeerthi.GetMaxMinkowskiPoint(collider1, collider2, closestEdgeNormal.minNormal);
                 float distance = Vector2.Dot(newSupportPoint, closestEdgeNormal.minNormal);
                 if (distance - closestEdgeNormal.minDistance <= StaticCollisionData.Epsilon * 10)
@@ -53,9 +53,8 @@ namespace CollisionDetectionAlgorithm
                 Vector2 point2 = triangle[j];
                 
                 Vector2 difference = point2 - point1;
-                Vector2 toOrigin = -point1;
 
-                Vector2 edgeNormal = difference.TripleCrossProduct(toOrigin, difference).normalized;
+                Vector2 edgeNormal = new Vector2(difference.y, -difference.x).normalized;
                 float currentDistance = Vector2.Dot(point1, edgeNormal);
                 if (currentDistance < 0)
                 {
@@ -64,11 +63,12 @@ namespace CollisionDetectionAlgorithm
                 }
                 if (currentDistance < distance)
                 {
+                    distance = currentDistance;
                     collisionData = new CollisionData
                     {
                         minIndex = j,
-                        minDistance = currentDistance,
-                        minNormal = edgeNormal
+                        minDistance = distance,
+                        minNormal = edgeNormal.normalized
                     };
                 }
             }

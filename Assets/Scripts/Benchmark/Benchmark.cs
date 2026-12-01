@@ -54,13 +54,19 @@ namespace CollisionBenchmark
             EventBus<BenchmarkData>.DeRegister(benchmarkDataReceived);
         }
 
-        private void WriteToJSOnFile()
+        private void WriteToFiles()
         {
+             string collisionStratName =
+                UI.Instance.CurrentCollisionDetectionMethod.CollisionStrategy.CollisionStrategyName();
             string jsonPath = Path.Combine(Application.persistentDataPath,
-                $"results_{UI.Instance.CurrentCollisionDetectionMethod.CollisionStrategy.CollisionStrategyName()}.json");
+                $"results_{collisionStratName}.json");
             BenchmarkEnded rawData = new BenchmarkEnded(benchmarkData.ToArray());
-            string contents = JsonUtility.ToJson(new BenchmarkEndNiceFormat(rawData));
+            BenchmarkEndNiceFormat formatedData = new BenchmarkEndNiceFormat(rawData);
+            string contents = JsonUtility.ToJson(formatedData);
             File.WriteAllText(jsonPath, contents);
+            string textPath = Path.Combine(Application.persistentDataPath, $"AverageFPS_{collisionStratName}.txt");
+            string content = $"AverageFPS: {formatedData.AverageFPS}";
+            File.WriteAllText(textPath, content);
         }
 
         private void PrintData()
@@ -80,7 +86,7 @@ namespace CollisionBenchmark
         {
             EventBus<BenchmarkEnded>.Raise();
             EventBus<ResetBenchmark>.Raise();
-            instance.WriteToJSOnFile();
+            instance.WriteToFiles();
             instance.ResetCollections();
         }
     }

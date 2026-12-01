@@ -43,6 +43,7 @@ public abstract class IntersectionCollisionStrategy : ScriptableObject
         bool result = GillbertJohnsonKeerthi.CheckGillbertJohnsonKeerthi(colliders, out Simplex triangle);
         if (result)
         {
+            Debug.Log($"enclosing triangle: {triangle.Points[0]}, {triangle.Points[1]}, {triangle.Points[2]}");
             ExpandingPolytopeAlgorithm.EPA(triangle, colliders);
         }
     }

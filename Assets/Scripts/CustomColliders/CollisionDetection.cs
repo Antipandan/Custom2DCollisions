@@ -63,24 +63,17 @@ public class CollisionDetection : Singleton<CollisionDetection>
 
     private void ResetCollections()
     {
-        Debug.Log($"reseting!");
         ClearCollections();
         SetupCollections();
         allCollisionPairs.TrimExcess();
         collidersInScene.TrimExcess();
         collidersInSceneLUT.TrimExcess();
         allCollisionPairs.AddRange(CalculateAllCollisionPairs());
-        Debug.Log($"colliders in scene: {collidersInScene.Count}");
-        Debug.Log($"count: {allCollisionPairs.Count}");
     }
 
     private CollisionPairs[] CalculateAllCollisionPairs()
     {
-        if (collidersInScene.Count <= 1)
-        {
-            Debug.Log($"returning null");
-            return null;
-        }
+        if (collidersInScene.Count <= 1) return null;
         int length = allCollisionPairs.Count;
         int reservedSize = Factorial(length) / (Factorial(length - 2) * Factorial(2));
         CollisionPairs[] result = new CollisionPairs[reservedSize];

@@ -13,7 +13,7 @@ public class ColliderSpawner : Singleton<ColliderSpawner>
     [SerializeField] private CircleCollider2D spawnArea;
     [SerializeField] [Range(0f, 60000f)]
     [Tooltip("Delay in milliseconds (ms)")] private float spawnDelay = 10f;
-    [SerializeField] [Min(0)] private int nrSpawned = 100_000; 
+    [SerializeField] [Min(0)] private int nrSpawned = 7500; 
     [SerializeField] private GameObject[] collidersToSpawn;
     [SerializeField] private int stateNumber = 0;
     private EventBinding<BenchmarkStarted> benchmarkStarted;

@@ -18,11 +18,16 @@ public class ColliderCount : CustomSingleton<ColliderCount>
         get => nrColliders;
     }
 
+    public int TotalNrColliders
+    {
+        get => nrColliders + startingNrColliders;
+    }
+
     protected override void Awake()
     {
         base.Awake();
         startingNrColliders = findNrColliders();
-        ConfigureText();
+        ConfigureText(startingNrColliders);
         onNewColliderSpawned = new EventBinding<CustomBoundsCollider2D>(IncrementColliderCount);
         onBenchmarkEnded = new EventBinding<BenchmarkEnded>(ResetCount);
     }

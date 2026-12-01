@@ -12,18 +12,21 @@ namespace CollisionDetectionAlgorithm
         {
             int maxNrIterations = 0;
             Simplex points = new Simplex();
-            Vector2 supportPoint = GetMaxMinkowskiPoint(colliders, new Vector2(-1, -1));
+            Vector2 supportPoint = GetMaxMinkowskiPoint(colliders, new Vector2(-1, -1).normalized);
             points.Add(supportPoint);
             Vector2 searchDirection = supportPoint.PointTowardsPoint(Vector2.zero);
             while (maxNrIterations < maxIterations)
             {
                 supportPoint = GetMaxMinkowskiPoint(colliders, searchDirection);
-                containingPoints = points;
-                if (!IsEligiblePoint(supportPoint, searchDirection)) return false;
+                if (!IsEligiblePoint(supportPoint, searchDirection))
+                {
+                    containingPoints = points;
+                    return false;
+                }
                 points.Add(supportPoint);
-                // Debug.Log($"supportPoints: {points[0]}, {points[1]}");
                 if (CalculateNextPoint(ref points, ref searchDirection))
                 {
+                    containingPoints = points;
                     return true;
                 }
                 maxNrIterations++;

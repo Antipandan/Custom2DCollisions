@@ -26,7 +26,7 @@ public class BenchmarkDataPooler : CustomMonobehaviour
         while (true)
         {
             float currentFPS = FPS.CurrentFPS;
-            BenchmarkData data = new BenchmarkData(currentFPS, ColliderCount.Instance.NrColliders);
+            BenchmarkData data = new BenchmarkData(currentFPS, ColliderCount.Instance.TotalNrColliders);
             EventBus<BenchmarkData>.Raise(data);
             yield return new WaitForSeconds(UpdateIntervalSeconds);
         }

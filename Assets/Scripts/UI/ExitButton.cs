@@ -2,7 +2,7 @@
 using CustomUtility;
 using UnityEngine;
 using Button = UnityEngine.UI.Button;
-public class ExitButton : CustomMonobehaviour
+public class ExitButton : CustomMonoBehaviour
 {
     [SerializeField] private Button button;
 

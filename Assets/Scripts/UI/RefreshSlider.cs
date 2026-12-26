@@ -2,7 +2,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-public class RefreshSlider : CustomMonobehaviour
+public class RefreshSlider : CustomMonoBehaviour
 {
     [SerializeField] private Slider slider;
     [SerializeField] private BenchmarkDataPooler benchmarkPooler;

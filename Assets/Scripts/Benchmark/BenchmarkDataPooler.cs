@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using CollisionBenchmark;
 using CustomUtility;
+using CustomUtility.Events;
 using UnityEngine;
 
-public class BenchmarkDataPooler : CustomMonobehaviour
+public class BenchmarkDataPooler : CustomMonoBehaviour
 {
     public const float maxUpdateFrequencyMS = 1000f;
     [SerializeField] [Range(0f, maxUpdateFrequencyMS)] private float updateIntervalMs = 50f;

@@ -7,7 +7,7 @@ using Slider = UnityEngine.UI.Slider;
 
 namespace DefaultNamespace
 {
-    public class SpawnCountSlider : CustomMonobehaviour
+    public class SpawnCountSlider : CustomMonoBehaviour
     {
         [SerializeField] private Slider slider;
         [SerializeField] private ColliderSpawner colliderSpawner;

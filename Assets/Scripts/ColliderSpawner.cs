@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using CollisionBenchmark;
 using CustomUtility;
+using CustomUtility.Events;
 using UnityEngine;
 using Random = System.Random;
 

@@ -1,13 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using CustomUtility;
-using CustomUtility.Singleton;
+using CustomUtility;
+using CustomUtility.Events;
 using UnityEngine;
 
 namespace CollisionBenchmark
 {
     [System.Serializable]
-    public class Benchmark : CustomMonobehaviour
+    public class Benchmark : CustomMonoBehaviour
     {
         private static Benchmark instance;
         [SerializeField] [HideInInspector] private List<BenchmarkData> benchmarkData = new List<BenchmarkData>(Constants.preAllocatedColliders);
@@ -29,7 +30,7 @@ namespace CollisionBenchmark
 
         protected override void CheckReferences()
         {
-            ReferenceValidator.CheckComponentForNull(ref FpsCounter, out bool FPSNull, gameObject, nameof(FpsCounter), preventPlay: false);
+            ReferenceValidator.CheckObjectForNull(ref FpsCounter, out bool FPSNull, gameObject, nameof(FpsCounter), preventPlay: false);
             if (FPSNull)
             {
                 ErrorHandling.PreventEnteringPlayMode($"Unable to enter play mode because the component:" +

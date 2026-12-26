@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using CollisionBenchmark;
 using CustomUtility;
+using CustomUtility.Events;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;

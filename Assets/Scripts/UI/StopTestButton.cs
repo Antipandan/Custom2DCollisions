@@ -1,6 +1,5 @@
 ﻿using CollisionBenchmark;
 using CustomUtility;
-using CustomUtility.Singleton;
 using UnityEngine;
 using Button = UnityEngine.UI.Button;
 public class StopTestButton : CustomSingleton<StopTestButton>

@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using CollisionBenchmark;
 using CustomUtility;
-using CustomUtility.Singleton;
+using CustomUtility.Events;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Button = UnityEngine.UI.Button;

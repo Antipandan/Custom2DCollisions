@@ -7,7 +7,7 @@ using CustomUtility;
 using TMPro;
 using UnityEngine;
 
-public sealed class FPS : CustomMonobehaviour
+public sealed class FPS : CustomMonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI FPSCounter;
     [SerializeField] [Range(0f, 60000f)] private float updateIntervalMs = 250f;

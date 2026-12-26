@@ -1,7 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using CollisionBenchmark;
 using CustomUtility;
-using CustomUtility.Singleton;
+using CustomUtility.Events;
 using TMPro;
 using UnityEngine;
 

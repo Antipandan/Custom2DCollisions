@@ -2,7 +2,7 @@
 using UnityEngine;
 using Button = UnityEngine.UI.Button;
 
-public class ReloadSceneButton : CustomMonobehaviour
+public class ReloadSceneButton : CustomMonoBehaviour
 {
     [SerializeField] private Button button;
     protected override void CheckReferences()

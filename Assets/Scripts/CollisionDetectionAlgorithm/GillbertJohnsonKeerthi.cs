@@ -72,7 +72,7 @@ namespace CollisionDetectionAlgorithm
             Vector2 oldPoint = points[0];
             Vector2 newPoint = points[1];
             
-            Vector2 newNormal = newPoint.TripleCrossProduct(oldPoint);
+            Vector2 newNormal = newPoint.VectorTripleProduct(oldPoint);
             searchDirection = newNormal;
             return false;
         }
@@ -82,7 +82,6 @@ namespace CollisionDetectionAlgorithm
             Vector2 c = points[0];
             Vector2 b = points[1];
             Vector2 a = points[2];
-            // Debug.Log($"points: {points[0]}, {points[1]}, {points[2]}");
 
             Vector2 AB = b - a;
             Vector2 AC = c - a;
@@ -91,7 +90,6 @@ namespace CollisionDetectionAlgorithm
             Vector2 perpAB = Vector3.Cross(Vector3.Cross(AC, AB), AB);
             Vector2 perpAC = Vector3.Cross(Vector3.Cross(AB, AC), AC);
 
-            // Debug.Log($"perpAB: {perpAB.normalized}, Ao: {AO.normalized}");
             if (Vector2.Dot(perpAB.normalized, AO.normalized) > 0)
             {
                 points.KeepNewestTwo();
@@ -99,8 +97,6 @@ namespace CollisionDetectionAlgorithm
                 return false;
             }
             
-            // Debug.Log($"perpAC: {perpAC}, Ao: {AO}");
-
             if (Vector2.Dot(perpAC, AO) > 0)
             {
                 points.KeepNewestTwo();
